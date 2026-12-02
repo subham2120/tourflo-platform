@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CoachSeatModal from '../components/CoachSeatModal';
-import RouteDetailsPage from './RouteDetailsPage.jsx';
+import SmartBusSearch from '../components/SmartBusSearch.jsx';
+import RouteDetailsPage from './RouteDetailsPage';
 import Footer from '../components/Footer';
 import apiClient from '../api/apiClient';
 import OurOfferings from '../components/OurOfferings';
@@ -63,7 +64,10 @@ function RouteMapThumbnail({ index }) {
 
 export default function AvailableRoutesPage({ refreshTrigger }) {
   const [selectedCity, setSelectedCity] = useState('ALL');
+  const [showAllCities, setShowAllCities] = useState(false);
   const [selectedArea, setSelectedArea] = useState('ALL');
+  const [showAllAreas, setShowAllAreas] = useState(false);
+  const [selectedDestination, setSelectedDestination] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [allTours, setAllTours] = useState([]);
   const [selectedTour, setSelectedTour] = useState(null);
@@ -74,7 +78,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
   const [availabilityByRoute, setAvailabilityByRoute] = useState({});
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
-  const [selectedAvailabilityDate] = useState(getLocalDateString);
+  const [selectedAvailabilityDate, setSelectedAvailabilityDate] = useState(getLocalDateString);
 
   // Fetch all routes from the database. The backend search endpoint must
   // return all active routes when pickup and destination are empty strings.
@@ -143,6 +147,18 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     return [...values].sort((a, b) => a.localeCompare(b));
   }, [cityTours]);
 
+  // Show only three boarding areas initially. Keep the selected area visible
+  // when the list is collapsed so the active filter remains clear.
+  const visibleAreas = useMemo(() => {
+    if (showAllAreas || areas.length <= 3) return areas;
+
+    const firstAreas = areas.slice(0, 3);
+    if (selectedArea !== 'ALL' && !firstAreas.includes(selectedArea)) {
+      return [...areas.slice(0, 2), selectedArea];
+    }
+    return firstAreas;
+  }, [areas, showAllAreas, selectedArea]);
+
   useEffect(() => {
     if (selectedArea !== 'ALL' && !areas.includes(selectedArea)) {
       setSelectedArea('ALL');
@@ -207,9 +223,23 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
 
   const handleCityClick = (city) => {
     setSelectedCity(city);
+    setSelectedDestination('ALL');
     setSelectedArea('ALL');
+    setShowAllAreas(false);
     setSearchQuery('');
   };
+
+  // Show only three city tabs by default. If a city selected in Smart Search
+  // is outside the first three, keep that selected city visible as the third tab.
+  const visibleCities = useMemo(() => {
+    if (showAllCities || cities.length <= 3) return cities;
+
+    const firstCities = cities.slice(0, 3);
+    if (selectedCity !== 'ALL' && !firstCities.includes(selectedCity)) {
+      return [...cities.slice(0, 2), selectedCity];
+    }
+    return firstCities;
+  }, [cities, showAllCities, selectedCity]);
 
   const filteredTours = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -232,9 +262,13 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
         selectedArea === 'ALL' ||
         boardingPoints.some((point) => cleanText(point) === selectedArea);
       const queryMatch = !query || searchableText.includes(query);
-      return areaMatch && queryMatch;
+      const destinationMatch =
+        selectedDestination === 'ALL' ||
+        cleanText(tour.destinationCity) === selectedDestination;
+
+      return areaMatch && queryMatch && destinationMatch;
     });
-  }, [cityTours, selectedArea, searchQuery]);
+  }, [cityTours, selectedArea, searchQuery, selectedDestination]);
 
   const handleBookingSuccess = async (seat) => {
     alert(`Seat ${seat} successfully book ho gayi. Ticket ko My Tickets section se manage kar sakte hain.`);
@@ -247,6 +281,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
       <>
         <RouteDetailsPage
           tour={selectedRouteDetails}
+          initialTravelDate={selectedAvailabilityDate}
           refreshTrigger={availabilityRefreshKey}
           onBack={() => setSelectedRouteDetails(null)}
           onBook={(route, date) => {
@@ -292,9 +327,23 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
           </div>
         </div>
 
-        {/* Dynamic city tabs */}
-        <div className="mt-8 border-b border-slate-200 flex items-center gap-8 overflow-x-auto">
-          {['ALL', ...cities].map((city) => {
+        {/* Smart search: pickup city + destination + travel date */}
+        <SmartBusSearch
+          routes={allTours}
+          initialDate={selectedAvailabilityDate}
+          onSearch={({ pickup, destination, date }) => {
+            setSelectedCity(pickup || 'ALL');
+            setSelectedDestination(destination || 'ALL');
+            setSelectedArea('ALL');
+            setShowAllAreas(false);
+            setSearchQuery('');
+            setSelectedAvailabilityDate(date || getLocalDateString());
+          }}
+        />
+
+        {/* Dynamic city tabs: show three cities first, then View More. */}
+        <div className="mt-8 border-b border-slate-200 flex flex-wrap items-center gap-x-8 gap-y-3">
+          {['ALL', ...visibleCities].map((city) => {
             const isActive = selectedCity === city;
             return (
               <button
@@ -316,6 +365,18 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
               </button>
             );
           })}
+
+          {cities.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllCities((current) => !current)}
+              aria-expanded={showAllCities}
+              className="mb-3 text-xs font-extrabold text-amber-700 hover:text-amber-800 whitespace-nowrap transition"
+            >
+              {showAllCities ? 'View Less' : `View More (${cities.length - 3})`}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={loadRoutes}
@@ -326,10 +387,10 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
           </button>
         </div>
 
-        {/* Dynamic boarding-point filters */}
+        {/* Boarding-area filters: show three areas first, with View More. */}
         {areas.length > 0 && (
           <div className="flex flex-wrap items-center gap-2.5 mt-6">
-            {['ALL', ...areas].map((area) => {
+            {['ALL', ...visibleAreas].map((area) => {
               const isSelected = selectedArea === area;
               return (
                 <button
@@ -346,6 +407,17 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                 </button>
               );
             })}
+
+            {areas.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllAreas((current) => !current)}
+                aria-expanded={showAllAreas}
+                className="px-4 py-2 rounded-full text-xs font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all"
+              >
+                {showAllAreas ? 'View Less ↑' : `View More +${areas.length - visibleAreas.length}`}
+              </button>
+            )}
           </div>
         )}
 
@@ -386,6 +458,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                   type="button"
                   onClick={() => {
                     setSelectedCity('ALL');
+                    setSelectedDestination('ALL');
                     setSelectedArea('ALL');
                     setSearchQuery('');
                   }}
@@ -469,7 +542,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                             ? 'Checking seats...'
                             : freeSeats == null
                               ? 'Availability unavailable'
-                              : `${freeSeats} seats available today`}
+                              : `${freeSeats} seats available on selected date`}
                         </span>
                       </div>
 

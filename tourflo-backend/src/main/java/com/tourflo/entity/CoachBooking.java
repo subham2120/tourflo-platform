@@ -2,6 +2,7 @@ package com.tourflo.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -18,8 +19,27 @@ public class CoachBooking {
     private String selectedBoardingPoint;
     private String seatNumber;
     private LocalDate travelDate;
+
+    // bookingAmount is the amount requested from the customer; amountPaid is set only after capture.
+    private Double bookingAmount;
     private Double amountPaid;
-    private String status = "CONFIRMED"; // CONFIRMED ya CANCELLED
+
+    // PENDING_PAYMENT, CONFIRMED, PAYMENT_FAILED, CANCELLED
+    private String status = "PENDING_PAYMENT";
+    private String paymentStatus = "CREATED";
+
+    @Column(unique = true, length = 80)
+    private String razorpayOrderId;
+
+    @Column(length = 80)
+    private String razorpayPaymentId;
+
+    @Column(length = 80)
+    private String razorpayRefundId;
+
+    @Column(length = 40)
+    private String refundStatus;
+
     private LocalDateTime bookedAt = LocalDateTime.now();
 
     @ManyToOne

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -14,8 +14,13 @@ import AdsPage from './pages/AdsPage';
 import CareersPage from './pages/CareersPage';
 import BookNowPage from './pages/BookNowPage';
 
-function AnimatedRoutes({ refreshTrigger }) {
+function AnimatedRoutes({ refreshTrigger, onBookingUpdated }) {
   const location = useLocation();
+
+  // Har route change par page ko bilkul top se start karein
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
 
   return (
     <AnimatePresence mode="wait">
@@ -36,7 +41,7 @@ function AnimatedRoutes({ refreshTrigger }) {
           <Route path="/corporate-pass" element={<CorporatePassPage />} />
           <Route path="/ads" element={<AdsPage />} />
           <Route path="/careers" element={<CareersPage />} />
-          <Route path="/book" element={<BookNowPage />} />
+          <Route path="/book" element={<BookNowPage onBookingUpdated={onBookingUpdated} />} />
         </Routes>
       </motion.div>
     </AnimatePresence>
@@ -50,7 +55,10 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased selection:bg-amber-300">
       <Navbar onOpenTickets={() => setShowTickets(true)} />
-      <AnimatedRoutes refreshTrigger={refreshTrigger} />
+      <AnimatedRoutes
+        refreshTrigger={refreshTrigger}
+        onBookingUpdated={() => setRefreshTrigger((prev) => prev + 1)}
+      />
       {showTickets && (
         <MyBookingsDrawer
           onClose={() => setShowTickets(false)}

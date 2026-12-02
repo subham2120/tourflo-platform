@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, MapPin, Zap, RefreshCw } from 'lucide-react';
 import apiClient from '../api/apiClient';
+import { startTourfloPayment } from '../utils/razorpayCheckout';
 
 const SEAT_COLUMNS_LEFT = ['A', 'B'];
 const SEAT_COLUMNS_RIGHT = ['C', 'D'];
@@ -146,37 +147,20 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
   const handleBook = async (event) => {
     event.preventDefault();
 
-    if (!tour?.id) {
-      alert('Route details nahi mile. Please route dobara select karein.');
-      return;
-    }
-
-    if (!selectedSeat) {
-      alert('Please pehle ek seat select karein.');
-      return;
-    }
-
-    if (!seatsReady || seatsLoading) {
-      alert('Seat availability load hone ka wait karein.');
+    if (!tour?.id || !selectedSeat || !seatsReady || seatsLoading || !boardingPoint) {
       return;
     }
 
     if (isSeatBooked(selectedSeat)) {
       setSelectedSeat(null);
-      alert('Ye seat abhi book ho chuki hai. Please doosri seat select karein.');
+      alert('Ye seat already booked hai. Availability refresh kar rahe hain.');
       await fetchBookedSeats(travelDate);
       return;
     }
 
-    if (!boardingPoint) {
-      alert('Please pickup stop select karein.');
-      return;
-    }
-
     setLoading(true);
-
     try {
-      const response = await apiClient.post(`/tours/${tour.id}/book`, {
+      const result = await startTourfloPayment(tour.id, {
         seatNumber: selectedSeat,
         boardingPoint,
         travelDate,
@@ -184,21 +168,20 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
         passengerPhone: passengerPhone.trim(),
       });
 
-      const bookedSeat = selectedSeat;
-
-      // The booking is already saved. Refresh availability before closing.
-      await fetchBookedSeats(travelDate);
-      if (typeof onSuccess === 'function') {
-        await onSuccess(bookedSeat, response.data);
+      if (result.status === 'success') {
+        await fetchBookedSeats(travelDate);
+        if (typeof onSuccess === 'function') {
+          await onSuccess(selectedSeat, result.booking);
+        }
+        onClose?.();
+      } else if (result.status === 'failed' || result.status === 'verification_failed') {
+        alert(result.message || 'Payment complete nahi ho paya. My Tickets mein status check karein.');
+        await fetchBookedSeats(travelDate);
       }
-      onClose?.();
+      // If Checkout is dismissed, the shared helper cancels the pending booking.
     } catch (error) {
-      console.error('Seat booking error:', error);
-      alert(
-        error.response?.data?.message ||
-          'Seat booking failed. Please dobara try karein.'
-      );
-      // The seat may have been booked by another passenger in the meantime.
+      console.error('Tourflo payment error:', error);
+      alert(error.response?.data?.message || error.message || 'Payment start nahi ho paya.');
       await fetchBookedSeats(travelDate);
     } finally {
       setLoading(false);

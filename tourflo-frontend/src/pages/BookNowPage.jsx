@@ -7,7 +7,6 @@ import {
   Clock,
   Calendar,
   QrCode,
-  Sparkles,
   Bus,
   ArrowRight,
   Ban,
@@ -18,7 +17,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import apiClient from '../api/apiClient';
+import { startTourfloPayment } from '../utils/razorpayCheckout';
 import Footer from '../components/Footer';
+import PrintableTicket from '../components/PrintableTicket';
 
 const CITIES = ['Mumbai', 'Hyderabad', 'Delhi', 'Kolkata'];
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -50,7 +51,6 @@ export default function BookNowPage({ onBookingUpdated }) {
   const [travelDate, setTravelDate] = useState(getLocalDate);
   const [passengerName, setPassengerName] = useState('');
   const [passengerPhone, setPassengerPhone] = useState('');
-  const [applyTourfloCash, setApplyTourfloCash] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   // Confirmed Ticket & Cancel State
@@ -203,8 +203,8 @@ export default function BookNowPage({ onBookingUpdated }) {
   };
 
   const baseFare = Number(selectedRoute?.farePerSeat || 0);
-  const discount = applyTourfloCash && baseFare > 60 ? 50 : 0;
-  const finalFare = Math.max(0, baseFare - discount);
+  // Fare is calculated by the backend. Client-side wallet discounts are not enabled yet.
+  const finalFare = baseFare;
 
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
@@ -212,18 +212,24 @@ export default function BookNowPage({ onBookingUpdated }) {
 
     setSubmitting(true);
     try {
-      const res = await apiClient.post(`/tours/${selectedRoute.id}/book`, {
+      const result = await startTourfloPayment(selectedRoute.id, {
         seatNumber: selectedSeat,
         boardingPoint,
         travelDate,
-        passengerName,
-        passengerPhone,
+        passengerName: passengerName.trim(),
+        passengerPhone: passengerPhone.trim(),
       });
 
+      if (result.status === 'dismissed') return;
+      if (result.status !== 'success') {
+        alert(result.message || 'Payment verify nahi ho paya. My Tickets mein status check karein.');
+        return;
+      }
+
       const bookedObj = {
-        ...res.data,
+        ...result.booking,
         tourRoute: selectedRoute,
-        finalFare,
+        finalFare: result.booking.amountPaid ?? result.booking.bookingAmount ?? finalFare,
       };
       setConfirmedTicket(bookedObj);
       setSelectedSeat(null);
@@ -234,8 +240,9 @@ export default function BookNowPage({ onBookingUpdated }) {
       await fetchBookingsByPhone(passengerPhone);
       if (onBookingUpdated) onBookingUpdated();
     } catch (err) {
-      alert(err.response?.data?.message || 'Seat booking failed, dobara try karein.');
-      await fetchBookedSeats(selectedRoute.id, travelDate);
+      console.error('Payment flow error:', err);
+      alert(err.response?.data?.message || err.message || 'Payment start nahi ho paya.');
+      if (selectedRoute?.id) await fetchBookedSeats(selectedRoute.id, travelDate);
     } finally {
       setSubmitting(false);
     }
@@ -589,14 +596,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5 mt-6">
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="bg-white/10 hover:bg-white/20 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
-                    >
-                      <Printer size={14} />
-                      <span>Print Pass</span>
-                    </button>
+                    <PrintableTicket booking={confirmedTicket} />
 
                     <button
                       type="button"
@@ -691,19 +691,6 @@ export default function BookNowPage({ onBookingUpdated }) {
                       onChange={(e) => setPassengerPhone(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
                     />
-
-                    <label className="flex items-center justify-between p-3 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer">
-                      <div className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
-                        <Sparkles size={15} className="text-amber-600" />
-                        <span>Apply ₹50 Tourflo Cash</span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={applyTourfloCash}
-                        onChange={(e) => setApplyTourfloCash(e.target.checked)}
-                        className="accent-[#0B1F3A] w-4 h-4"
-                      />
-                    </label>
 
                     <button
                       type="submit"
