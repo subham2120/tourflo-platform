@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Zap,
@@ -23,20 +23,31 @@ import Footer from '../components/Footer';
 const CITIES = ['Mumbai', 'Hyderabad', 'Delhi', 'Kolkata'];
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
 
+// Use the browser's local date (avoids UTC date shifting).
+const getLocalDate = () => {
+  const now = new Date();
+  const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return localTime.toISOString().slice(0, 10);
+};
+
 export default function BookNowPage({ onBookingUpdated }) {
   const [selectedCity, setSelectedCity] = useState('Mumbai');
   const [routes, setRoutes] = useState([]);
   const [routesLoading, setRoutesLoading] = useState(true);
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [selectedSeat, setSelectedSeat] = useState(null);
+  const [bookedSeats, setBookedSeats] = useState([]);
+  const [seatsLoading, setSeatsLoading] = useState(false);
+  const [seatsError, setSeatsError] = useState('');
+  const seatRequestId = useRef(0);
   const [seatFilter, setSeatFilter] = useState('ALL'); // 'ALL' | 'WINDOW' | 'AISLE'
 
-  // Live 5-min Seat Hold Countdown (in seconds) when a seat is picked
+  // This is a browser-side selection timer only; it does not reserve a seat on the server.
   const [holdSeconds, setHoldSeconds] = useState(300);
 
   // Checkout Form State
   const [boardingPoint, setBoardingPoint] = useState('');
-  const [travelDate, setTravelDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [travelDate, setTravelDate] = useState(getLocalDate);
   const [passengerName, setPassengerName] = useState('');
   const [passengerPhone, setPassengerPhone] = useState('');
   const [applyTourfloCash, setApplyTourfloCash] = useState(true);
@@ -79,6 +90,51 @@ export default function BookNowPage({ onBookingUpdated }) {
     }
   }, []);
 
+  // Load booked seats for one route and one travel date.
+  const fetchBookedSeats = useCallback(async (routeId, date) => {
+    const requestId = ++seatRequestId.current;
+
+    if (!routeId || !date) {
+      setBookedSeats([]);
+      setSeatsError('');
+      setSeatsLoading(false);
+      return [];
+    }
+
+    setSeatsLoading(true);
+    setSeatsError('');
+
+    try {
+      const res = await apiClient.get(`/tours/${routeId}/seats`, {
+        params: { date },
+      });
+
+      const seats = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.data?.bookedSeats)
+        ? res.data.bookedSeats
+        : [];
+
+      // Ignore an older response if the user changed route/date while it was loading.
+      if (requestId === seatRequestId.current) {
+        setBookedSeats(seats);
+      }
+
+      return seats;
+    } catch (err) {
+      console.error('Booked seats fetch error:', err);
+      if (requestId === seatRequestId.current) {
+        setBookedSeats([]);
+        setSeatsError('Seat availability load nahi ho paayi. Please retry karein.');
+      }
+      return null;
+    } finally {
+      if (requestId === seatRequestId.current) {
+        setSeatsLoading(false);
+      }
+    }
+  }, []);
+
   const fetchBookingsByPhone = useCallback(async (phone) => {
     const clean = phone.trim();
     if (!clean) return;
@@ -102,6 +158,17 @@ export default function BookNowPage({ onBookingUpdated }) {
     setSelectedSeat(null);
     setConfirmedTicket(null);
   }, [selectedCity, fetchCityRoutes]);
+
+  // Fetch seat availability whenever the selected route or travel date changes.
+  useEffect(() => {
+    setSelectedSeat(null);
+    if (selectedRoute?.id) {
+      fetchBookedSeats(selectedRoute.id, travelDate);
+    } else {
+      // Invalidate any seat request that may still be running for the previous route.
+      fetchBookedSeats(null, travelDate);
+    }
+  }, [selectedRoute?.id, travelDate, fetchBookedSeats]);
 
   // Countdown timer when a seat is selected
   useEffect(() => {
@@ -141,7 +208,7 @@ export default function BookNowPage({ onBookingUpdated }) {
 
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
-    if (!selectedRoute || !selectedSeat) return;
+    if (!selectedRoute || !selectedSeat || seatsLoading || seatsError) return;
 
     setSubmitting(true);
     try {
@@ -156,18 +223,19 @@ export default function BookNowPage({ onBookingUpdated }) {
       const bookedObj = {
         ...res.data,
         tourRoute: selectedRoute,
-        finalFarePaid: finalFare,
+        finalFare,
       };
       setConfirmedTicket(bookedObj);
       setSelectedSeat(null);
       setLookupPhone(passengerPhone);
 
       await fetchCityRoutes(selectedCity, selectedRoute.id);
+      await fetchBookedSeats(selectedRoute.id, travelDate);
       await fetchBookingsByPhone(passengerPhone);
       if (onBookingUpdated) onBookingUpdated();
     } catch (err) {
       alert(err.response?.data?.message || 'Seat booking failed, dobara try karein.');
-      await fetchCityRoutes(selectedCity, selectedRoute.id);
+      await fetchBookedSeats(selectedRoute.id, travelDate);
     } finally {
       setSubmitting(false);
     }
@@ -184,6 +252,9 @@ export default function BookNowPage({ onBookingUpdated }) {
         setConfirmedTicket(null);
       }
       await fetchCityRoutes(selectedCity, selectedRoute?.id);
+      if (selectedRoute?.id) {
+        await fetchBookedSeats(selectedRoute.id, travelDate);
+      }
       const targetPhone = phoneToRefresh || lookupPhone;
       if (targetPhone) await fetchBookingsByPhone(targetPhone);
       if (onBookingUpdated) onBookingUpdated();
@@ -231,8 +302,11 @@ export default function BookNowPage({ onBookingUpdated }) {
               </button>
             ))}
             <button
-              onClick={() => fetchCityRoutes(selectedCity, selectedRoute?.id)}
-              title="Refresh live seats"
+              onClick={() => {
+                fetchCityRoutes(selectedCity, selectedRoute?.id);
+                if (selectedRoute?.id) fetchBookedSeats(selectedRoute.id, travelDate);
+              }}
+              title="Refresh routes and seats"
               className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 transition"
             >
               <RefreshCw size={16} className={routesLoading ? 'animate-spin' : ''} />
@@ -274,8 +348,8 @@ export default function BookNowPage({ onBookingUpdated }) {
               <div className="space-y-3">
                 {routes.map((route) => {
                   const isSelected = selectedRoute?.id === route.id;
-                  const bookedCount = route.bookedSeats?.length || 0;
-                  const freeSeats = Math.max(0, (route.totalSeats || 32) - bookedCount);
+                  const totalSeats = Number(route.totalSeats || 32);
+                  const freeSeats = Math.max(0, totalSeats - bookedSeats.length);
 
                   return (
                     <motion.div
@@ -297,7 +371,13 @@ export default function BookNowPage({ onBookingUpdated }) {
                           <Clock size={11} /> {route.departureTime}
                         </span>
                         <span className={isSelected ? 'text-emerald-400' : 'text-emerald-600'}>
-                          {freeSeats}/{route.totalSeats || 32} free
+                          {isSelected
+                            ? seatsLoading
+                              ? 'Checking...'
+                              : seatsError
+                              ? 'Unavailable'
+                              : `${freeSeats}/${totalSeats} free`
+                            : `${totalSeats} seats`}
                         </span>
                       </div>
 
@@ -366,6 +446,25 @@ export default function BookNowPage({ onBookingUpdated }) {
               </span>
             </div>
 
+            {selectedRoute && seatsLoading && (
+              <p className="text-xs text-slate-500 text-center my-3">
+                Loading seats for {travelDate}...
+              </p>
+            )}
+
+            {selectedRoute && seatsError && (
+              <div className="my-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center">
+                <p className="text-xs text-rose-700">{seatsError}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchBookedSeats(selectedRoute.id, travelDate)}
+                  className="mt-2 text-xs font-bold text-rose-800 underline"
+                >
+                  Retry seat loading
+                </button>
+              </div>
+            )}
+
             {/* Coach Seat Grid */}
             {selectedRoute && (
               <div className="bg-[#F8F8F6] p-4 rounded-2xl border border-slate-200/70">
@@ -380,7 +479,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                       <div className="flex gap-2">
                         {['A', 'B'].map((col) => {
                           const seat = `${row}${col}`;
-                          const isBooked = selectedRoute.bookedSeats?.includes(seat);
+                          const isBooked = bookedSeats.includes(seat);
                           const isChosen = selectedSeat === seat;
                           const matchesFilter = isSeatAllowedByFilter(seat);
 
@@ -388,7 +487,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                             <button
                               key={seat}
                               type="button"
-                              disabled={isBooked}
+                              disabled={isBooked || seatsLoading || Boolean(seatsError) || !matchesFilter}
                               onClick={() => setSelectedSeat(seat)}
                               className={`w-10 h-9 rounded-lg text-xs font-extrabold transition ${
                                 isBooked
@@ -411,7 +510,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                       <div className="flex gap-2">
                         {['C', 'D'].map((col) => {
                           const seat = `${row}${col}`;
-                          const isBooked = selectedRoute.bookedSeats?.includes(seat);
+                          const isBooked = bookedSeats.includes(seat);
                           const isChosen = selectedSeat === seat;
                           const matchesFilter = isSeatAllowedByFilter(seat);
 
@@ -419,7 +518,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                             <button
                               key={seat}
                               type="button"
-                              disabled={isBooked}
+                              disabled={isBooked || seatsLoading || Boolean(seatsError) || !matchesFilter}
                               onClick={() => setSelectedSeat(seat)}
                               className={`w-10 h-9 rounded-lg text-xs font-extrabold transition ${
                                 isBooked
@@ -481,7 +580,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                         {confirmedTicket.travelDate} • {confirmedTicket.tourRoute?.departureTime}
                       </p>
                       <p className="text-emerald-400 font-bold">
-                        Paid: ₹{confirmedTicket.finalFarePaid}
+                        Fare: ₹{confirmedTicket.finalFare}
                       </p>
                     </div>
                     <div className="p-2 bg-white text-slate-950 rounded-xl shrink-0">
@@ -533,7 +632,7 @@ export default function BookNowPage({ onBookingUpdated }) {
                     </span>
                     {selectedSeat && (
                       <span className="text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
-                        Hold {mins}:{secs}
+                        Selection {mins}:{secs}
                       </span>
                     )}
                   </div>
@@ -566,7 +665,11 @@ export default function BookNowPage({ onBookingUpdated }) {
                         type="date"
                         required
                         value={travelDate}
-                        onChange={(e) => setTravelDate(e.target.value)}
+                        min={getLocalDate()}
+                        onChange={(e) => {
+                          setTravelDate(e.target.value);
+                          setSelectedSeat(null);
+                        }}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
                       />
                     </div>
@@ -604,7 +707,7 @@ export default function BookNowPage({ onBookingUpdated }) {
 
                     <button
                       type="submit"
-                      disabled={!selectedSeat || submitting}
+                      disabled={!selectedSeat || submitting || seatsLoading || Boolean(seatsError)}
                       className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-400 text-slate-950 font-extrabold py-4 rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-md shadow-amber-200/60"
                     >
                       <span>

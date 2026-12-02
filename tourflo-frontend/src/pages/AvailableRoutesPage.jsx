@@ -1,21 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import CoachSeatModal from '../components/CoachSeatModal';
+import RouteDetailsPage from './RouteDetailsPage.jsx';
 import Footer from '../components/Footer';
 import apiClient from '../api/apiClient';
 import OurOfferings from '../components/OurOfferings';
-import { Home, Building2, Clock, ArrowRight, Search } from 'lucide-react';
+import { Home, Building2, Clock, ArrowRight, Search, RefreshCw } from 'lucide-react';
 
-const CITY_CONFIG = {
-  Mumbai: ['All Areas', 'Vashi', 'Thane', 'Mulund', 'Mira Bhayandar', 'Kharghar', 'Chembur', 'Borivali West', 'Bkc'],
-  Hyderabad: ['All Areas', 'Gachibowli', 'HITEC City', 'Madhapur', 'Kukatpally', 'Kondapur', 'Miyapur', 'Secunderabad'],
-  Delhi: ['All Areas', 'Noida Sector 18', 'Gurugram CyberHub', 'Dwarka', 'Rohini', 'Saket', 'Indirapuram', 'Dhaula Kuan'],
-  Kolkata: ['All Areas', 'Esplanade', 'New Town', 'Salt Lake Sector V', 'Garia', 'Howrah', 'Airport Gate 1', 'Ruby'],
+// Keep the date in the browser's local timezone (not UTC).
+const getLocalDateString = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 };
 
-const CITIES = Object.keys(CITY_CONFIG);
+const getRouteList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.content)) return data.content;
+  if (Array.isArray(data?.routes)) return data.routes;
+  return [];
+};
 
-// Custom Stylized Map Graphic (Matches the grey street map + yellow & dark navy pins)
+const cleanText = (value) => (typeof value === 'string' ? value.trim() : '');
+
+// Decorative route preview only. It is not a live map or GPS route.
 function RouteMapThumbnail({ index }) {
   const variants = [
     { start: { x: 85, y: 45 }, end: { x: 135, y: 115 }, path: 'M 85 45 Q 70 85, 110 95 T 135 115' },
@@ -23,143 +33,279 @@ function RouteMapThumbnail({ index }) {
     { start: { x: 130, y: 42 }, end: { x: 105, y: 105 }, path: 'M 130 42 Q 150 75, 120 90 T 105 105' },
     { start: { x: 185, y: 65 }, end: { x: 60, y: 95 }, path: 'M 185 65 Q 130 45, 95 75 T 60 95' },
   ];
-  const v = variants[index % variants.length];
+  const variant = variants[index % variants.length];
 
   return (
     <div className="relative h-44 w-full bg-[#E5E7EB] rounded-2xl overflow-hidden border border-slate-200/80 select-none">
-      {/* Subtle grey map water & road blocks */}
-      <svg viewBox="0 0 260 160" className="w-full h-full">
-        {/* Water / Coastline shapes */}
+      <svg viewBox="0 0 260 160" className="w-full h-full" aria-hidden="true">
         <path d="M0,0 L75,0 L65,65 L95,115 L55,160 L0,160 Z" fill="#D1D5DB" opacity="0.65" />
         <path d="M210,0 L260,0 L260,160 L195,160 L215,90 Z" fill="#D1D5DB" opacity="0.5" />
-
-        {/* Subtle Map Roads */}
         <path d="M20,30 L240,30 M40,80 L230,75 M30,130 L240,125 M100,10 L110,150 M170,10 L165,150" stroke="#F3F4F6" strokeWidth="3" fill="none" />
         <path d="M70,15 L195,145" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4 4" fill="none" />
-
-        {/* Active Route Curve */}
-        <path
-          d={v.path}
-          stroke="#0B1F3A"
-          strokeWidth="2.5"
-          fill="none"
-          strokeLinecap="round"
-        />
-
-        {/* Origin Pin (Amber Yellow) */}
-        <g transform={`translate(${v.start.x - 12}, ${v.start.y - 24})`}>
+        <path d={variant.path} stroke="#0B1F3A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <g transform={`translate(${variant.start.x - 12}, ${variant.start.y - 24})`}>
           <circle cx="12" cy="24" r="4" fill="#FBBF24" opacity="0.4" />
-          <path
-            d="M12 0C5.37 0 0 5.37 0 12c0 9 12 14 12 14s12-5 12-14c0-6.63-5.37-12-12-12z"
-            fill="#FBBF24"
-          />
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 14 12 14s12-5 12-14c0-6.63-5.37-12-12-12z" fill="#FBBF24" />
           <circle cx="12" cy="11" r="4.5" fill="#FFFFFF" />
         </g>
-
-        {/* Destination Pin (Dark Navy) */}
-        <g transform={`translate(${v.end.x - 12}, ${v.end.y - 24})`}>
+        <g transform={`translate(${variant.end.x - 12}, ${variant.end.y - 24})`}>
           <circle cx="12" cy="24" r="4" fill="#0B1F3A" opacity="0.3" />
-          <path
-            d="M12 0C5.37 0 0 5.37 0 12c0 9 12 14 12 14s12-5 12-14c0-6.63-5.37-12-12-12z"
-            fill="#0B1F3A"
-          />
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 14 12 14s12-5 12-14c0-6.63-5.37-12-12-12z" fill="#0B1F3A" />
           <rect x="8.5" y="7.5" width="7" height="7" rx="1.5" fill="#FFFFFF" />
         </g>
       </svg>
-
-      {/* Bottom-left Map Watermark */}
       <span className="absolute bottom-2 left-2.5 text-[10px] font-bold text-slate-500 bg-white/80 backdrop-blur px-2 py-0.5 rounded">
-        Tourflo Live Map
+        Route Preview
       </span>
     </div>
   );
 }
 
 export default function AvailableRoutesPage({ refreshTrigger }) {
-  const [selectedCity, setSelectedCity] = useState('Mumbai');
-  const [selectedArea, setSelectedArea] = useState('All Areas');
+  const [selectedCity, setSelectedCity] = useState('ALL');
+  const [selectedArea, setSelectedArea] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [allTours, setAllTours] = useState([]);
   const [selectedTour, setSelectedTour] = useState(null);
+  const [selectedRouteDetails, setSelectedRouteDetails] = useState(null);
+  const [bookingTravelDate, setBookingTravelDate] = useState(getLocalDateString);
+  const [routesLoading, setRoutesLoading] = useState(true);
+  const [routesError, setRoutesError] = useState('');
+  const [availabilityByRoute, setAvailabilityByRoute] = useState({});
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
+  const [selectedAvailabilityDate] = useState(getLocalDateString);
 
-  const loadRoutes = async (city = selectedCity) => {
+  // Fetch all routes from the database. The backend search endpoint must
+  // return all active routes when pickup and destination are empty strings.
+  const loadRoutes = useCallback(async () => {
+    setRoutesLoading(true);
+    setRoutesError('');
+
     try {
-      const res = await apiClient.get('/tours/search', {
-        params: { pickup: city, destination: '' },
+      const response = await apiClient.get('/tours/search', {
+        params: { pickup: '', destination: '' },
       });
-      setAllTours(res.data);
-    } catch (err) {
-      console.error('Error fetching routes:', err);
+      const routes = getRouteList(response.data).filter((route) => route && route.id != null);
+      setAllTours(routes);
+      setAvailabilityByRoute({});
+      // Also refresh seat counts when routes are reloaded after a booking.
+      setAvailabilityRefreshKey((current) => current + 1);
+
+      // If the selected city is no longer present in the refreshed data,
+      // return to All Cities instead of leaving an empty filter selected.
+      const availablePickupCities = new Set(
+        routes.map((route) => cleanText(route.pickupCity)).filter(Boolean)
+      );
+      setSelectedCity((current) =>
+        current !== 'ALL' && !availablePickupCities.has(current) ? 'ALL' : current
+      );
+      return routes;
+    } catch (error) {
+      console.error('Error fetching routes:', error);
+      setRoutesError(
+        error.response?.data?.message ||
+          'Routes load nahi ho paaye. Backend connection aur /tours/search API check karein.'
+      );
+      setAllTours([]);
+      setAvailabilityByRoute({});
+      return [];
+    } finally {
+      setRoutesLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadRoutes(selectedCity);
-  }, [selectedCity, refreshTrigger]);
+    loadRoutes();
+  }, [loadRoutes, refreshTrigger]);
+
+  // City tabs are generated from the route data, not from a hardcoded city list.
+  const cities = useMemo(() => {
+    return [...new Set(allTours.map((tour) => cleanText(tour.pickupCity)).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b)
+    );
+  }, [allTours]);
+
+  const cityTours = useMemo(() => {
+    if (selectedCity === 'ALL') return allTours;
+    return allTours.filter((tour) => cleanText(tour.pickupCity) === selectedCity);
+  }, [allTours, selectedCity]);
+
+  // Boarding-area filters are also created from the selected city's route data.
+  const areas = useMemo(() => {
+    const values = new Set();
+    cityTours.forEach((tour) => {
+      (Array.isArray(tour.boardingPoints) ? tour.boardingPoints : []).forEach((point) => {
+        const area = cleanText(point);
+        if (area) values.add(area);
+      });
+    });
+    return [...values].sort((a, b) => a.localeCompare(b));
+  }, [cityTours]);
+
+  useEffect(() => {
+    if (selectedArea !== 'ALL' && !areas.includes(selectedArea)) {
+      setSelectedArea('ALL');
+    }
+  }, [areas, selectedArea]);
+
+  // Fetch date-specific booked seats for the routes currently being displayed.
+  // If an individual availability request fails, its card will show
+  // "Availability unavailable" rather than displaying a misleading seat count.
+  const routeIds = useMemo(
+    () => cityTours.map((tour) => tour.id).filter((id) => id != null),
+    [cityTours]
+  );
+  const routeIdsKey = routeIds.join(',');
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadAvailability = async () => {
+      if (routeIds.length === 0) {
+        setAvailabilityByRoute({});
+        setAvailabilityLoading(false);
+        return;
+      }
+
+      setAvailabilityLoading(true);
+      setAvailabilityByRoute({});
+
+      const results = await Promise.all(
+        routeIds.map(async (routeId) => {
+          try {
+            const response = await apiClient.get(`/tours/${routeId}/seats`, {
+              params: { date: selectedAvailabilityDate },
+            });
+            const data = response.data;
+            const bookedSeats = Array.isArray(data)
+              ? data
+              : Array.isArray(data?.bookedSeats)
+                ? data.bookedSeats
+                : [];
+            return [routeId, { ok: true, bookedSeats }];
+          } catch (error) {
+            console.error(`Could not load seats for route ${routeId}:`, error);
+            return [routeId, { ok: false, bookedSeats: [] }];
+          }
+        })
+      );
+
+      if (isActive) {
+        setAvailabilityByRoute(Object.fromEntries(results));
+        setAvailabilityLoading(false);
+      }
+    };
+
+    loadAvailability();
+    return () => {
+      isActive = false;
+    };
+    // routeIdsKey represents the route IDs; selectedAvailabilityDate is fixed
+    // to today's local date for this page visit.
+  }, [routeIdsKey, selectedAvailabilityDate, availabilityRefreshKey]);
 
   const handleCityClick = (city) => {
     setSelectedCity(city);
-    setSelectedArea('All Areas');
+    setSelectedArea('ALL');
     setSearchQuery('');
   };
 
-  // Filter by Area Pill & Search Input
-  const filteredTours = allTours.filter((t) => {
-    const areaMatch =
-      selectedArea === 'All Areas' ||
-      t.tourTitle?.toLowerCase().includes(selectedArea.toLowerCase()) ||
-      t.destinationCity?.toLowerCase().includes(selectedArea.toLowerCase()) ||
-      t.boardingPoints?.some((bp) => bp.toLowerCase().includes(selectedArea.toLowerCase()));
+  const filteredTours = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
 
-    const queryMatch =
-      !searchQuery ||
-      t.tourTitle?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.destinationCity?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.boardingPoints?.some((bp) => bp.toLowerCase().includes(searchQuery.toLowerCase()));
+    return cityTours.filter((tour) => {
+      const boardingPoints = Array.isArray(tour.boardingPoints) ? tour.boardingPoints : [];
+      const searchableText = [
+        tour.tourTitle,
+        tour.pickupCity,
+        tour.destinationCity,
+        tour.coachType,
+        tour.departureTime,
+        ...boardingPoints,
+      ]
+        .map(cleanText)
+        .join(' ')
+        .toLowerCase();
 
-    return areaMatch && queryMatch;
-  });
+      const areaMatch =
+        selectedArea === 'ALL' ||
+        boardingPoints.some((point) => cleanText(point) === selectedArea);
+      const queryMatch = !query || searchableText.includes(query);
+      return areaMatch && queryMatch;
+    });
+  }, [cityTours, selectedArea, searchQuery]);
+
+  const handleBookingSuccess = async (seat) => {
+    alert(`Seat ${seat} successfully book ho gayi. Ticket ko My Tickets section se manage kar sakte hain.`);
+    await loadRoutes();
+  };
+
+  // Show the selected route as a dedicated in-app details screen.
+  if (selectedRouteDetails) {
+    return (
+      <>
+        <RouteDetailsPage
+          tour={selectedRouteDetails}
+          refreshTrigger={availabilityRefreshKey}
+          onBack={() => setSelectedRouteDetails(null)}
+          onBook={(route, date) => {
+            setBookingTravelDate(date);
+            setSelectedTour(route);
+          }}
+        />
+        {selectedTour && (
+          <CoachSeatModal
+            tour={selectedTour}
+            initialTravelDate={bookingTravelDate}
+            onClose={() => setSelectedTour(null)}
+            onSuccess={handleBookingSuccess}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="bg-white text-slate-900 min-h-screen">
       <div className="max-w-7xl mx-auto px-6 pt-12 pb-20">
-        {/* 1. HEADER + QUICK SEARCH */}
+        {/* Header + route search */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
               Available routes
             </h1>
             <p className="text-slate-500 text-sm md:text-base mt-1.5">
-              Find a route that works best for you and book a stress-free ride in 60 seconds
+              Find a route that works best for you and book a stress-free ride
             </p>
           </div>
 
-          {/* Compact Search Filter */}
           <div className="relative w-full md:w-72">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder={`Search stops in ${selectedCity}...`}
+              placeholder="Search city, stop or destination..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(event) => setSearchQuery(event.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold focus:outline-none focus:border-amber-400 focus:bg-white transition"
             />
           </div>
         </div>
 
-        {/* 2. CITY TABS WITH AMBER UNDERLINE (Mumbai | Hyderabad | Delhi | Kolkata) */}
+        {/* Dynamic city tabs */}
         <div className="mt-8 border-b border-slate-200 flex items-center gap-8 overflow-x-auto">
-          {CITIES.map((city) => {
+          {['ALL', ...cities].map((city) => {
             const isActive = selectedCity === city;
             return (
               <button
                 key={city}
+                type="button"
                 onClick={() => handleCityClick(city)}
                 className={`relative pb-3.5 text-sm md:text-base font-bold transition whitespace-nowrap ${
                   isActive ? 'text-[#0B1F3A]' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                {city}
+                {city === 'ALL' ? 'All Cities' : city}
                 {isActive && (
                   <motion.div
                     layoutId="cityUnderline"
@@ -170,29 +316,40 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={loadRoutes}
+            title="Refresh routes and seat availability"
+            className="ml-auto mb-2 p-2 rounded-full text-slate-500 hover:text-[#0B1F3A] hover:bg-slate-100"
+          >
+            <RefreshCw size={16} className={routesLoading || availabilityLoading ? 'animate-spin' : ''} />
+          </button>
         </div>
 
-        {/* 3. NEIGHBORHOOD / HUB PILLS (Vashi, Thane, Mulund, Borivali West, Bkc...) */}
-        <div className="flex flex-wrap items-center gap-2.5 mt-6">
-          {CITY_CONFIG[selectedCity].map((area) => {
-            const isSelected = selectedArea === area;
-            return (
-              <button
-                key={area}
-                onClick={() => setSelectedArea(area)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                  isSelected
-                    ? 'bg-[#0B1F3A] text-white shadow-sm'
-                    : 'bg-[#ECECE6] text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {area}
-              </button>
-            );
-          })}
-        </div>
+        {/* Dynamic boarding-point filters */}
+        {areas.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2.5 mt-6">
+            {['ALL', ...areas].map((area) => {
+              const isSelected = selectedArea === area;
+              return (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => setSelectedArea(area)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                    isSelected
+                      ? 'bg-[#0B1F3A] text-white shadow-sm'
+                      : 'bg-[#ECECE6] text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {area === 'ALL' ? 'All Areas' : area}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        {/* 4. 4-COLUMN MAP ROUTE CARDS GRID */}
+        {/* Route cards */}
         <AnimatePresence mode="wait">
           <motion.div
             key={`${selectedCity}-${selectedArea}`}
@@ -202,39 +359,75 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
             transition={{ duration: 0.22 }}
             className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           >
-            {filteredTours.length === 0 ? (
+            {routesLoading && allTours.length === 0 ? (
+              <div className="col-span-full py-16 text-center text-sm font-semibold text-slate-500">
+                Loading routes from database...
+              </div>
+            ) : routesError ? (
+              <div className="col-span-full py-12 text-center bg-rose-50 rounded-3xl border border-rose-100">
+                <p className="text-sm font-bold text-rose-700">{routesError}</p>
+                <button
+                  type="button"
+                  onClick={loadRoutes}
+                  className="mt-3 text-xs font-extrabold text-[#0B1F3A] underline"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : filteredTours.length === 0 ? (
               <div className="col-span-full py-16 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
                 <p className="text-slate-600 font-bold">
-                  {selectedCity} ({selectedArea}) ke liye abhi koi route filter match nahi hua.
+                  {selectedCity === 'ALL' ? 'Abhi koi route available nahi hai.' : `${selectedCity} ke liye abhi koi route nahi mila.`}
+                </p>
+                <p className="text-xs text-slate-500 mt-2">
+                  Database mein active routes aur pickup points check karein.
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
-                    setSelectedArea('All Areas');
+                    setSelectedCity('ALL');
+                    setSelectedArea('ALL');
                     setSearchQuery('');
                   }}
                   className="mt-3 text-xs font-extrabold text-amber-600 underline"
                 >
-                  Show all routes in {selectedCity}
+                  Show all routes
                 </button>
               </div>
             ) : (
-              filteredTours.map((tour, idx) => {
-                const pickupArea = tour.boardingPoints?.[0] || tour.pickupCity;
-                const freeSeats = tour.totalSeats - (tour.bookedSeats?.length || 0);
+              filteredTours.map((tour, index) => {
+                const boardingPoints = Array.isArray(tour.boardingPoints) ? tour.boardingPoints : [];
+                const pickupArea = boardingPoints[0] || tour.pickupCity || 'Pickup point not set';
+                const availability = availabilityByRoute[tour.id];
+                const totalSeats = Math.max(0, Number(tour.totalSeats) || 32);
+                const freeSeats = availability?.ok
+                  ? Math.max(0, totalSeats - availability.bookedSeats.length)
+                  : null;
 
                 return (
                   <motion.div
                     key={tour.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View route details for ${tour.tourTitle || `${pickupArea} to ${tour.destinationCity || 'destination'}`}`}
+                    onClick={() => {
+                      setSelectedRouteDetails(tour);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedRouteDetails(tour);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
                     whileHover={{ y: -5 }}
-                    className="bg-white rounded-3xl border border-slate-200/90 p-3.5 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all flex flex-col justify-between"
+                    className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white rounded-3xl border border-slate-200/90 p-3.5 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all flex flex-col justify-between"
                   >
                     <div>
-                      {/* Stylized Map Preview */}
-                      <RouteMapThumbnail index={idx} />
+                      <RouteMapThumbnail index={index} />
 
-                      {/* Pickup Area & Drop Area Details (Exact Screenshot Style) */}
                       <div className="px-2 pt-4 space-y-3">
-                        {/* Pickup Area */}
                         <div>
                           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
                             <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -246,7 +439,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                           </p>
                         </div>
 
-                        {/* Drop Area */}
                         <div>
                           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
                             <span className="w-2 h-2 rounded-full bg-[#0B1F3A]" />
@@ -254,31 +446,43 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                             <span>Drop Area</span>
                           </div>
                           <p className="text-sm font-bold text-slate-700 mt-0.5 pl-3.5">
-                            {tour.destinationCity}
+                            {tour.destinationCity || 'Destination not set'}
                           </p>
                         </div>
+
+                        {tour.tourTitle && (
+                          <p className="text-xs text-slate-500 font-semibold">{tour.tourTitle}</p>
+                        )}
                       </div>
                     </div>
 
-                    {/* Bottom Fare + 60s Seat Booking Trigger */}
-                    <div className="mt-4 pt-3 border-t border-slate-100 px-2 flex items-center justify-between">
-                      <div>
+                    <div className="mt-4 pt-3 border-t border-slate-100 px-2 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
                         <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                          <Clock size={11} /> {tour.departureTime}
+                          <Clock size={11} /> {tour.departureTime || 'Time not set'}
                         </span>
                         <span className="text-base font-black text-slate-900">
-                          ₹{tour.farePerSeat}
+                          ₹{Number(tour.farePerSeat) || 0}
                         </span>
-                        <span className="text-[10px] font-bold text-emerald-600 ml-1.5">
-                          ({freeSeats} left)
+                        <span className="block text-[10px] font-bold text-emerald-600 mt-0.5">
+                          {availabilityLoading && !availability
+                            ? 'Checking seats...'
+                            : freeSeats == null
+                              ? 'Availability unavailable'
+                              : `${freeSeats} seats available today`}
                         </span>
                       </div>
 
                       <button
-                        onClick={() => setSelectedTour(tour)}
-                        className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-1 transition"
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedRouteDetails(tour);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="shrink-0 bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-1 transition"
                       >
-                        <span>Book</span>
+                        <span>View Route</span>
                         <ArrowRight size={13} className="text-amber-400" />
                       </button>
                     </div>
@@ -290,11 +494,10 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
         </AnimatePresence>
       </div>
 
-      {/* Our Offerings Section (Footer se thik pehle) */}
       <OurOfferings
         onSelectSingleRide={() => {
           if (filteredTours.length > 0) {
-            setSelectedTour(filteredTours[0]);
+            setSelectedRouteDetails(filteredTours[0]);
           } else {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -306,11 +509,9 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
       {selectedTour && (
         <CoachSeatModal
           tour={selectedTour}
+          initialTravelDate={bookingTravelDate}
           onClose={() => setSelectedTour(null)}
-          onSuccess={(seat) => {
-            alert(`Seat ${seat} 60 second mein book ho gayi! "My Tickets" se kabhi bhi cancel kar sakte hain.`);
-            loadRoutes(selectedCity);
-          }}
+          onSuccess={handleBookingSuccess}
         />
       )}
     </div>

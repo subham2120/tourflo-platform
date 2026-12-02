@@ -1,3 +1,4 @@
+
 package com.tourflo.controller;
 
 import com.tourflo.entity.CoachBooking;
@@ -7,11 +8,13 @@ import com.tourflo.repository.CoachBookingRepository;
 import com.tourflo.repository.ServiceRequestRepository;
 import com.tourflo.repository.TourCoachRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -28,66 +31,173 @@ public class TourCoachController {
     public List<TourCoachRoute> searchTours(
             @RequestParam(defaultValue = "") String pickup,
             @RequestParam(defaultValue = "") String destination) {
-        return routeRepo.findByPickupCityContainingIgnoreCaseAndDestinationCityContainingIgnoreCase(pickup, destination);
+
+        return routeRepo
+                .findByPickupCityContainingIgnoreCaseAndDestinationCityContainingIgnoreCase(
+                        pickup, destination
+                );
     }
 
-    @PostMapping("/{routeId}/book")
-    @Transactional
-    public ResponseEntity<?> bookTourSeat(@PathVariable Long routeId, @RequestBody Map<String, String> payload) {
-        TourCoachRoute route = routeRepo.findById(routeId)
-                .orElseThrow(() -> new RuntimeException("Route not found"));
+    // Get seats booked for a particular date
+    @GetMapping("/{routeId}/seats")
+    public ResponseEntity<?> getBookedSeats(
+            @PathVariable Long routeId,
+            @RequestParam LocalDate date) {
 
-        String seat = payload.get("seatNumber");
-        if (route.getBookedSeats().contains(seat)) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Ye seat abhi book ho chuki hai!"));
+        if (!routeRepo.existsById(routeId)) {
+            return ResponseEntity.notFound().build();
         }
 
-        route.getBookedSeats().add(seat);
-        routeRepo.save(route);
+        List<String> bookedSeats = bookingRepo
+                .findByTourRoute_IdAndTravelDateAndStatus(
+                        routeId, date, "CONFIRMED"
+                )
+                .stream()
+                .map(CoachBooking::getSeatNumber)
+                .toList();
+
+        return ResponseEntity.ok(Map.of("bookedSeats", bookedSeats));
+    }
+
+    // Book a seat safely
+    @PostMapping("/{routeId}/book")
+    @Transactional
+    public ResponseEntity<?> bookTourSeat(
+            @PathVariable Long routeId,
+            @RequestBody Map<String, String> payload) {
+
+        String seat = payload.getOrDefault("seatNumber", "")
+                .trim().toUpperCase();
+
+        String name = payload.getOrDefault("passengerName", "").trim();
+        String phone = payload.getOrDefault("passengerPhone", "").trim();
+        String boardingPoint = payload.getOrDefault("boardingPoint", "").trim();
+
+        if (!seat.matches("^[1-8][A-D]$")
+                || name.isBlank()
+                || phone.isBlank()
+                || boardingPoint.isBlank()
+                || payload.get("travelDate") == null) {
+
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Please enter valid booking details."
+            ));
+        }
+
+        final LocalDate travelDate;
+
+        try {
+            travelDate = LocalDate.parse(payload.get("travelDate"));
+        } catch (DateTimeParseException ex) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Invalid travel date.")
+            );
+        }
+
+        if (travelDate.isBefore(LocalDate.now())) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Past date booking is not allowed.")
+            );
+        }
+
+        // Lock route while checking and saving a booking
+        TourCoachRoute route = routeRepo
+                .findByIdForUpdate(routeId)
+                .orElse(null);
+
+        if (route == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Route not found."));
+        }
+
+        boolean validBoardingPoint =
+                route.getBoardingPoints() == null
+                        || route.getBoardingPoints().isEmpty()
+                        || route.getBoardingPoints().contains(boardingPoint)
+                        || boardingPoint.equalsIgnoreCase(route.getPickupCity());
+
+        if (!validBoardingPoint) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Invalid pickup stop.")
+            );
+        }
+
+        boolean alreadyBooked = bookingRepo
+                .existsByTourRoute_IdAndTravelDateAndSeatNumberAndStatus(
+                        routeId, travelDate, seat, "CONFIRMED"
+                );
+
+        if (alreadyBooked) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of(
+                            "message",
+                            "Seat already booked for this date. Select another seat."
+                    ));
+        }
 
         CoachBooking booking = new CoachBooking();
-        booking.setPassengerName(payload.get("passengerName"));
-        booking.setPassengerPhone(payload.get("passengerPhone"));
-        booking.setSelectedBoardingPoint(payload.get("boardingPoint"));
+
+        booking.setPassengerName(name);
+        booking.setPassengerPhone(phone);
+        booking.setSelectedBoardingPoint(boardingPoint);
         booking.setSeatNumber(seat);
-        booking.setTravelDate(LocalDate.parse(payload.get("travelDate")));
+        booking.setTravelDate(travelDate);
         booking.setAmountPaid(route.getFarePerSeat());
         booking.setStatus("CONFIRMED");
         booking.setTourRoute(route);
 
-        return ResponseEntity.ok(bookingRepo.save(booking));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(bookingRepo.save(booking));
     }
 
-    @GetMapping("/my-tickets")
-    public List<CoachBooking> getTicketsByPhone(@RequestParam String phone) {
-        return bookingRepo.findByPassengerPhoneOrderByBookedAtDesc(phone);
+    // My bookings
+    @GetMapping({"/my-tickets", "/bookings"})
+    public List<CoachBooking> getTicketsByPhone(
+            @RequestParam String phone) {
+
+        return bookingRepo
+                .findByPassengerPhoneOrderByBookedAtDesc(phone.trim());
     }
 
+    // Cancel booking
     @PutMapping("/bookings/{bookingId}/cancel")
     @Transactional
-    public ResponseEntity<?> cancelBooking(@PathVariable Long bookingId) {
-        CoachBooking booking = bookingRepo.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+    public ResponseEntity<?> cancelBooking(
+            @PathVariable Long bookingId) {
+
+        CoachBooking booking = bookingRepo
+                .findById(bookingId)
+                .orElse(null);
+
+        if (booking == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         if ("CANCELLED".equals(booking.getStatus())) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Ticket pehle se cancelled hai."));
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Ticket already cancelled.")
+            );
+        }
+
+        if (booking.getTourRoute() != null) {
+            routeRepo.findByIdForUpdate(
+                    booking.getTourRoute().getId()
+            );
         }
 
         booking.setStatus("CANCELLED");
         bookingRepo.save(booking);
 
-        TourCoachRoute route = booking.getTourRoute();
-        if (route != null && route.getBookedSeats() != null) {
-            route.getBookedSeats().remove(booking.getSeatNumber());
-            routeRepo.save(route);
-        }
-
-        return ResponseEntity.ok(Map.of("message", "Ticket cancelled & seat released!"));
+        return ResponseEntity.ok(
+                Map.of("message", "Ticket cancelled and seat released!")
+        );
     }
 
-    // Rentals, LUXE Cabs, Corporate Pass, Corporate Tie-up, Ads, Careers
+    // Other service requests
     @PostMapping("/service-request")
-    public ResponseEntity<ServiceRequest> createServiceRequest(@RequestBody ServiceRequest req) {
+    public ResponseEntity<ServiceRequest> createServiceRequest(
+            @RequestBody ServiceRequest req) {
+
         return ResponseEntity.ok(serviceRepo.save(req));
     }
 }
