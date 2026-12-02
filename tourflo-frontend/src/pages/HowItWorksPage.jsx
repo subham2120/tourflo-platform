@@ -2,441 +2,500 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Search,
-  Bus,
-  RefreshCw,
-  XCircle,
-  ShieldCheck,
-  Sparkles,
-  ArrowRight,
-  Clock,
-  Headphones,
-  Package,
-  QrCode,
   MapPin,
+  Armchair,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+  Navigation,
+  Clock,
+  Sparkles,
+  CheckCircle2,
+  ArrowRight,
+  ChevronDown,
+  Smartphone,
+  Bus,
+  PhoneCall,
+  AlertCircle,
 } from 'lucide-react';
 import Footer from '../components/Footer';
 
-const GUIDE_TABS = [
-  {
-    id: 'booking',
-    label: 'Booking',
-    eyebrow: 'Step by step',
-    heading: 'How to book a ride',
-    subheading: '2 steps. Under a minute.',
+const WORKFLOW_TABS = {
+  Booking: {
+    badge: '60-Second Booking',
+    headline: 'From your doorstep to your office desk, reserved in 3 taps.',
+    phoneHeader: 'Step 1–3 · Book AC Ride',
+    phoneTitle: 'Borivali West → BKC',
+    phoneMeta: '08:15 AM · Volvo 9600 AC · Seat 3A',
+    phoneStatus: 'Seat 3A Locked • QR Pass Ready',
     steps: [
       {
         num: '01',
-        title: 'Search for your route',
-        desc: 'Enter your pickup and drop location across any active city hub.',
-        icon: Search,
+        title: 'Enter home & office stops',
+        desc: 'Pick your nearest residential pickup point and office drop hub across Mumbai, Hyderabad, Delhi NCR, or Kolkata.',
       },
       {
         num: '02',
-        title: 'Select your bus',
-        desc: 'Pick your departure slot, reclining seat, and see stop details.',
-        icon: Bus,
+        title: 'Choose your time slot & exact seat',
+        desc: 'View live AC buses running every 15–20 mins, pick Window or Aisle on the seat map, and lock it in 60 seconds.',
+      },
+      {
+        num: '03',
+        title: 'Board with your digital QR pass',
+        desc: 'No paper tickets or cash. Walk up to your stop 3 minutes before arrival and scan your Tourflo pass.',
       },
     ],
-    pass: {
-      badge: 'CONFIRMED IN 42 SEC',
-      title: 'Ride booked!',
-      subtitle: "Confirmed. You're all set.",
-      route: 'Esplanade Hub → Salt Lake Sector V',
-      seat: '2A • Window Recliner',
-      time: '08:30 AM • Volvo 9600 AC',
-    },
+  },
+  'Modify Ride': {
+    badge: 'Zero-Stress Flexibility',
+    headline: 'Meeting ran late? Shift your bus or cancel in one tap.',
+    phoneHeader: 'Manage Active Ticket',
+    phoneTitle: 'Reschedule or Cancel',
+    phoneMeta: '08:15 AM → Shifted to 09:00 AM',
+    phoneStatus: 'Free Reschedule Applied • ₹0 Fee',
+    steps: [
+      {
+        num: '01',
+        title: 'Free reschedule up to 5 mins post-pickup',
+        desc: 'Running behind schedule? Switch to any earlier or later bus on the same route at zero extra charge.',
+      },
+      {
+        num: '02',
+        title: 'Instant anytime cancellation',
+        desc: 'Plans changed completely? Cancel directly from Book Now or My Tickets and release your seat immediately.',
+      },
+      {
+        num: '03',
+        title: 'Auto-credit to Tourflo Wallet',
+        desc: 'Refunds reflect instantly in your Tourflo Cash balance so your next morning ride is ready to book.',
+      },
+    ],
+  },
+  Packs: {
+    badge: 'Save Up To 35%',
+    headline: 'Daily commuter or hybrid 3-day schedule? Pick your pass.',
+    phoneHeader: 'Tourflo Passes & Packs',
+    phoneTitle: 'FLEXI PASS • 12 Rides',
+    phoneMeta: 'Valid 30 Days · ₹129/ride',
+    phoneStatus: 'Active Pass • 11 Rides Remaining',
+    steps: [
+      {
+        num: '01',
+        title: 'Single Ride (Pay-as-you-go)',
+        desc: 'Try Tourflo with zero commitment and get up to ₹200 Tourflo Cash on your first signup.',
+      },
+      {
+        num: '02',
+        title: 'Flexi Pass for hybrid workweeks',
+        desc: 'Built for 3-days-a-week office schedules. Book any day or timing with full refund on cancellation.',
+      },
+      {
+        num: '03',
+        title: '15-Ride & Unlimited Value Packs',
+        desc: 'Lock the lowest per-ride fares starting at ₹99/ride for everyday commuters.',
+      },
+    ],
+  },
+  'Tracking & Support': {
+    badge: 'Live GPS & 24/7 Control Room',
+    headline: 'Know the exact ETA of your bus down to the minute.',
+    phoneHeader: 'Live Trip Telemetry',
+    phoneTitle: 'Coach MH-01-TF-409',
+    phoneMeta: '2 mins away from pickup stop',
+    phoneStatus: 'Captain: Rajesh K. • ADAS & CCTV Active',
+    steps: [
+      {
+        num: '01',
+        title: 'Live GPS map & captain details',
+        desc: 'Track your AC coach live on the map with captain name, vehicle number, and real-time arrival countdown.',
+      },
+      {
+        num: '02',
+        title: 'AI-monitored 3-way safety stack',
+        desc: 'Every bus features background-verified drivers, reserved women seating, cabin CCTV, and SOS alerts.',
+      },
+      {
+        num: '03',
+        title: '60-second human control-room support',
+        desc: 'Need help during a trip? Reach our live ops desk via WhatsApp or call 020-48556149.',
+      },
+    ],
+  },
+};
+
+const POLICY_CARDS = [
+  {
+    type: 'Reschedule Policy',
+    highlight: '100% Free Rescheduling',
+    window: 'Up to 5 minutes after scheduled pickup time',
+    points: [
+      'Move your seat to an earlier or later slot on the same corridor with ₹0 penalty.',
+      'Seat availability updates in real time across all morning & evening departures.',
+      'Ideal when client calls or sprint standups run overtime.',
+    ],
   },
   {
-    id: 'modify',
-    label: 'Modify Ride',
-    eyebrow: 'Zero-stress flexibility',
-    heading: 'Reschedule or change stops',
-    subheading: 'Change time or stops, up to 5 mins after pickup time.',
-    steps: [
-      {
-        num: '01',
-        title: 'Open My Tickets',
-        desc: 'Tap your active Tourflo boarding pass from the top bar.',
-        icon: Clock,
-      },
-      {
-        num: '02',
-        title: 'Pick new slot or boarding stop',
-        desc: 'Switch to an earlier or later AC bus with zero extra fee.',
-        icon: RefreshCw,
-      },
+    type: 'Cancellation Policy',
+    highlight: 'Instant Self-Serve Cancellation',
+    window: 'Cancel anytime before departure',
+    points: [
+      'One-click cancellation directly from the Book Now console or My Tickets drawer.',
+      'Your seat is immediately released back to the live coach map for fellow commuters.',
+      'Pass rides are credited straight back to your active balance.',
     ],
-    pass: {
-      badge: 'FREE RESCHEDULE',
-      title: 'Ride updated!',
-      subtitle: 'New slot locked with zero charges.',
-      route: 'New Town Axis Mall → Sector V',
-      seat: '3D • Window Recliner',
-      time: '09:15 AM • Updated Slot',
-    },
+  },
+];
+
+const FAQS = [
+  {
+    q: 'How early should I reach my Tourflo pickup point?',
+    a: 'We recommend reaching your designated boarding point 3 to 5 minutes before the scheduled arrival time. You can track the live bus location on the app so you never wait unnecessarily.',
   },
   {
-    id: 'packs',
-    label: 'Packs',
-    eyebrow: 'Smart commuter savings',
-    heading: 'Save up to 35% with Ride Packs',
-    subheading: 'One pass, multiple rides, instant 1-tap checkout.',
-    steps: [
-      {
-        num: '01',
-        title: 'Choose Weekly or Monthly Pack',
-        desc: 'Pick a 10-ride or 40-ride pack tailored to your commute.',
-        icon: Package,
-      },
-      {
-        num: '02',
-        title: 'Book seats in 10 seconds',
-        desc: 'Ride credits auto-apply at checkout with priority seat lock.',
-        icon: Sparkles,
-      },
-    ],
-    pass: {
-      badge: 'MONTHLY PRO PASS',
-      title: 'Pack activated!',
-      subtitle: '38 of 40 AC rides remaining.',
-      route: 'All City AC Express Routes',
-      seat: 'Priority Window Access',
-      time: 'Valid for 45 Days',
-    },
+    q: 'What if I miss my booked morning bus?',
+    a: 'No stress! You can reschedule your ride free of cost up to 5 minutes after your scheduled pickup time to the next available bus on the same route.',
   },
   {
-    id: 'tracking',
-    label: 'Tracking & Support',
-    eyebrow: 'Real-time peace of mind',
-    heading: 'Live GPS & 24/7 Support',
-    subheading: 'Step out only when your AC bus is 2 minutes away.',
-    steps: [
-      {
-        num: '01',
-        title: 'Track live bus location',
-        desc: 'See exact ETA and walking directions to your boarding point.',
-        icon: MapPin,
-      },
-      {
-        num: '02',
-        title: 'Instant Captain & Chat Help',
-        desc: 'Call your verified Tourflo captain or get live support anytime.',
-        icon: Headphones,
-      },
-    ],
-    pass: {
-      badge: 'LIVE GPS ACTIVE',
-      title: 'Bus arriving in 2 mins',
-      subtitle: 'Captain Rajesh Sharma (4.9★)',
-      route: 'Approaching Boarding Stop #2',
-      seat: 'Coach: WB-04-AC-9921',
-      time: 'On-Time • Wi-Fi Active',
-    },
+    q: 'Are seats guaranteed on every Tourflo bus?',
+    a: 'Yes, 100%. Tourflo is strictly a reserved-seat AC service—there is no standing travel. The exact seat number (e.g. 3A) you select while booking is yours for the entire trip.',
+  },
+  {
+    q: 'How is Tourflo safer than regular transport?',
+    a: 'Every captain is police-verified and trained in defensive driving. All coaches are ISO 27001:2022 compliant, equipped with live GPS, cabin CCTV, ADAS collision alerts, and reserved seating for women.',
   },
 ];
 
 export default function HowItWorksPage() {
-  const [activeTab, setActiveTab] = useState(GUIDE_TABS[0]);
+  const [activeTab, setActiveTab] = useState('Booking');
+  const [openFaq, setOpenFaq] = useState(0);
+
+  const currentFlow = WORKFLOW_TABS[activeTab];
 
   return (
-    <div className="bg-[#FAFAFC] text-slate-900 overflow-hidden">
-      {/* 1. HERO SECTION WITH DOT GRID & AMBIENT GLOW */}
-      <section className="relative bg-dot-pattern border-b border-slate-200/60 pt-16 pb-20">
-        <div className="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-amber-100/40 via-white/60 to-transparent pointer-events-none" />
+    <div className="bg-[#F8F8F6] text-[#0B1F3A] min-h-screen">
+      {/* 1. HERO SECTION */}
+      <section className="bg-[#0B1F3A] text-white pt-16 pb-24 px-6 relative overflow-hidden">
+        <div className="absolute -right-24 -top-24 w-[34rem] h-[34rem] bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative max-w-5xl mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 bg-white shadow-sm border border-amber-200/80 text-slate-900 text-xs font-extrabold px-4 py-2 rounded-full mb-7"
+        <div className="max-w-6xl mx-auto text-center relative z-10">
+          <motion.span
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full mb-6"
           >
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-            <span className="text-amber-700">Up to ₹200 Tourflo Cash on signup</span>
-          </motion.div>
+            <Sparkles size={14} /> How Tourflo Works
+          </motion.span>
 
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-950 leading-[1.06]"
+            transition={{ duration: 0.45 }}
+            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.06] max-w-4xl mx-auto"
           >
-            Your commute, <br />
-            <span className="relative inline-block">
-              <span className="relative z-10">simplified</span>
-              <span className="absolute bottom-2 left-0 w-full h-4 bg-amber-300/80 -z-0 rounded-sm" />
-            </span>
+            Your daily office commute,{' '}
+            <span className="text-amber-400">upgraded to first class.</span>
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.35 }}
-            className="text-lg md:text-xl text-slate-600 max-w-xl mx-auto mt-6 leading-relaxed font-medium"
-          >
-            Book a seat on a premium AC bus in under 60 seconds.
-            <span className="block text-slate-900 font-semibold mt-1">
-              Reschedule or cancel anytime.
-            </span>
-          </motion.p>
+          <p className="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mt-6 leading-relaxed">
+            Guaranteed AC recliner seats, live GPS bus tracking, and 60-second booking across Mumbai, Hyderabad, Delhi NCR, and Kolkata.
+          </p>
 
-          {/* Animated Sliding Pill Tabs */}
-          <div className="mt-10 inline-flex flex-wrap justify-center gap-1.5 bg-white p-1.5 rounded-full shadow-md shadow-slate-200/60 border border-slate-200/80">
-            {GUIDE_TABS.map((tab) => {
-              const isSelected = activeTab.id === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab)}
-                  className={`relative px-5 py-2.5 rounded-full text-xs md:text-sm font-bold transition-colors ${
-                    isSelected ? 'text-white' : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="activeGuidePill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 bg-[#0B1F3A] rounded-full -z-0"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              to="/book"
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-sm shadow-xl shadow-amber-400/20 transition inline-flex items-center gap-2"
+            >
+              <span>Book Your First Ride</span>
+              <ArrowRight size={17} />
+            </Link>
+            <Link
+              to="/routes"
+              className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-7 py-4 rounded-2xl text-sm transition"
+            >
+              Explore Available Routes
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. STEP BY STEP + DIGITAL BOARDING PASS PREVIEW */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
+      {/* 2. INTERACTIVE 4-TAB WORKFLOW + LIVE APP SIMULATOR */}
+      <section className="max-w-7xl mx-auto px-6 py-20">
+        {/* Category Switcher Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-12">
+          {Object.keys(WORKFLOW_TABS).map((tab) => {
+            const isSelected = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold transition ${
+                  isSelected
+                    ? 'bg-[#0B1F3A] text-amber-400 shadow-lg'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'
+                }`}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Flow Grid */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeTab.id}
-            initial={{ opacity: 0, y: 20 }}
+            key={activeTab}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
+            exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.25 }}
+            className="grid lg:grid-cols-12 gap-10 items-center"
           >
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            {/* Left 3 Steps */}
+            <div className="lg:col-span-7 space-y-6">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600 bg-amber-100/80 px-3 py-1 rounded-full">
-                  {activeTab.eyebrow}
+                <span className="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3.5 py-1 rounded-full">
+                  {currentFlow.badge}
                 </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold text-slate-950 mt-3 tracking-tight">
-                  {activeTab.heading}
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] mt-3 leading-tight">
+                  {currentFlow.headline}
                 </h2>
               </div>
-              <p className="text-base font-bold text-slate-500">{activeTab.subheading}</p>
+
+              <div className="space-y-4">
+                {currentFlow.steps.map((s) => (
+                  <div
+                    key={s.num}
+                    className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex items-start gap-4"
+                  >
+                    <span className="w-10 h-10 rounded-2xl bg-[#0B1F3A] text-amber-400 font-black text-xs flex items-center justify-center shrink-0">
+                      {s.num}
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-extrabold text-[#0B1F3A]">{s.title}</h3>
+                      <p className="text-sm text-slate-600 mt-1 leading-relaxed">{s.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-              {/* Steps 1 & 2 */}
-              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
-                {activeTab.steps.map((step, index) => {
-                  const Icon = step.icon;
-                  return (
-                    <motion.div
-                      key={step.num}
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      whileHover={{ y: -5 }}
-                      className="bg-white rounded-[2rem] p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-amber-300 transition-all flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between mb-8">
-                          <span className="text-3xl font-black text-amber-400">{step.num}</span>
-                          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center">
-                            <Icon size={22} />
-                          </div>
-                        </div>
-                        <h3 className="text-xl font-extrabold text-slate-950 leading-snug">
-                          {step.title}
-                        </h3>
-                        <p className="text-sm text-slate-600 mt-3 leading-relaxed">{step.desc}</p>
-                      </div>
+            {/* Right Interactive Live Phone Preview */}
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="w-full max-w-[350px] bg-[#0B1F3A] rounded-[2.75rem] p-3.5 shadow-2xl border-4 border-slate-800">
+                <div className="bg-white rounded-[2.2rem] overflow-hidden">
+                  {/* Status Bar */}
+                  <div className="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-slate-800">
+                    <span>9:30</span>
+                    <div className="w-20 h-5 bg-slate-950 rounded-full" />
+                    <span>5G 100%</span>
+                  </div>
 
-                      <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-400">
-                        <span>Tourflo Express</span>
-                        <span>~15 sec</span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Step 3: Realistic Digital Ticket / Boarding Pass Card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.15 }}
-                className="lg:col-span-5 bg-[#0B1F3A] text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between"
-              >
-                <div className="absolute -right-12 -top-12 w-44 h-44 bg-amber-400/20 rounded-full blur-2xl" />
-
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold px-3 py-1 rounded-full">
-                      {activeTab.pass.badge}
+                  {/* Screen Header */}
+                  <div className="px-5 py-3 bg-[#F8F8F6] border-b border-slate-200/70 flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#0B1F3A]">
+                      {currentFlow.phoneHeader}
                     </span>
-                    <div className="w-10 h-10 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                      ✓
-                    </div>
+                    <Smartphone size={15} className="text-amber-500" />
                   </div>
 
-                  <h3 className="text-2xl font-extrabold mt-5">{activeTab.pass.title}</h3>
-                  <p className="text-sm text-slate-300 mt-1">{activeTab.pass.subtitle}</p>
+                  {/* Screen Body */}
+                  <div className="p-5 space-y-4">
+                    <div className="p-4 rounded-2xl bg-[#0B1F3A] text-white space-y-2">
+                      <span className="text-[10px] font-extrabold uppercase text-amber-400 tracking-wider">
+                        Tourflo Live Pass
+                      </span>
+                      <h4 className="text-lg font-extrabold">{currentFlow.phoneTitle}</h4>
+                      <p className="text-xs text-slate-300">{currentFlow.phoneMeta}</p>
 
-                  {/* Ticket Tear-Off Divider */}
-                  <div className="my-6 border-t-2 border-dashed border-slate-700/80 relative">
-                    <span className="w-5 h-5 rounded-full bg-[#FAFAFC] absolute -left-10 -top-2.5" />
-                    <span className="w-5 h-5 rounded-full bg-[#FAFAFC] absolute -right-10 -top-2.5" />
-                  </div>
+                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-emerald-400">
+                          ✓ {currentFlow.phoneStatus}
+                        </span>
+                        <QrCode size={28} className="text-amber-400 shrink-0" />
+                      </div>
+                    </div>
 
-                  <div className="bg-white/5 rounded-2xl p-4 border border-white/10 flex items-center justify-between">
-                    <div className="space-y-1 text-xs">
-                      <p className="text-amber-400 font-bold">{activeTab.pass.route}</p>
-                      <p className="text-white font-semibold">{activeTab.pass.seat}</p>
-                      <p className="text-slate-400">{activeTab.pass.time}</p>
+                    <div className="bg-[#F8F8F6] p-4 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs">
+                      <div className="flex items-center justify-between font-bold">
+                        <span className="text-slate-500">AC Coach Comfort</span>
+                        <span className="text-[#0B1F3A]">Volvo / Mercedes</span>
+                      </div>
+                      <div className="flex items-center justify-between font-bold">
+                        <span className="text-slate-500">Reschedule Fee</span>
+                        <span className="text-emerald-700">₹0 (Free)</span>
+                      </div>
+                      <div className="flex items-center justify-between font-bold">
+                        <span className="text-slate-500">Support SLA</span>
+                        <span className="text-[#0B1F3A]">Under 60 Seconds</span>
+                      </div>
                     </div>
-                    <div className="p-2.5 bg-white text-slate-950 rounded-xl">
-                      <QrCode size={32} />
-                    </div>
+
+                    <Link
+                      to="/book"
+                      className="block w-full text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs transition"
+                    >
+                      Try Live Seat Booking →
+                    </Link>
                   </div>
                 </div>
-
-                <Link
-                  to="/routes"
-                  className="mt-6 w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm transition"
-                >
-                  <span>Book Your Seat Now</span>
-                  <ArrowRight size={16} />
-                </Link>
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
       </section>
 
-      {/* 3. POLICIES SECTION (Clean Bento Cards) */}
-      <section className="max-w-6xl mx-auto px-6 pb-24">
-        <div className="mb-10">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-            Zero Hidden Rules
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-950 mt-1">Policies</h2>
-        </div>
+      {/* 3. RESCHEDULE & CANCELLATION POLICIES */}
+      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+              Commuter-First Policies
+            </span>
+            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2">
+              Plans change. Your ticket adapts.
+            </h2>
+          </div>
 
-        <div className="grid md:grid-cols-12 gap-6">
-          {/* Reschedule Card */}
-          <motion.div
-            whileHover={{ y: -4 }}
-            className="md:col-span-5 bg-gradient-to-br from-emerald-50 to-white p-8 rounded-[2rem] border border-emerald-200/80 shadow-sm flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-200 mb-6">
-                <RefreshCw size={22} />
-              </div>
-              <h3 className="text-2xl font-extrabold text-slate-950">Reschedule</h3>
-              <p className="text-lg font-extrabold text-emerald-700 mt-3">
-                Always free, no charges
-              </p>
-              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                Change time or stops, up to <strong>5 mins after the pickup time</strong> directly from your Tourflo pass.
-              </p>
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-emerald-200/60 text-xs font-extrabold text-emerald-800">
-              ✓ Unlimited 1-tap slot changes
-            </div>
-          </motion.div>
-
-          {/* Cancellation Card */}
-          <motion.div
-            whileHover={{ y: -4 }}
-            className="md:col-span-7 bg-white p-8 rounded-[2rem] border border-slate-200/80 shadow-sm"
-          >
-            <div className="flex items-center gap-3.5 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-md shadow-amber-100">
-                <XCircle size={22} />
-              </div>
-              <div>
-                <h3 className="text-2xl font-extrabold text-slate-950">Cancellation</h3>
-                <p className="text-xs font-semibold text-slate-500">Instant refund to original mode or Tourflo Cash</p>
-              </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-3.5">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
-                <span className="text-xs font-extrabold uppercase text-slate-400">Ride packs</span>
-                <p className="text-sm font-bold text-slate-900 mt-1">
-                  Free if 30+ min before, non-refundable otherwise
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-                <span className="text-xs font-extrabold uppercase text-emerald-700">30+ min before</span>
-                <p className="text-sm font-extrabold text-emerald-950 mt-1">
-                  100% Free • Full Refund
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70">
-                <span className="text-xs font-extrabold uppercase text-amber-700">Under 30 min</span>
-                <p className="text-sm font-extrabold text-amber-950 mt-1">
-                  ₹40 fee, rest refunded
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/70">
-                <span className="text-xs font-extrabold uppercase text-rose-700">Post departure</span>
-                <p className="text-sm font-extrabold text-rose-950 mt-1">
-                  Non-refundable
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 4. READY TO RIDE CTA BANNER */}
-      <section className="max-w-6xl mx-auto px-6 pb-24">
-        <div className="bg-gradient-to-r from-[#0B1F3A] via-[#102A4C] to-[#0B1F3A] text-white rounded-[2.5rem] p-10 md:p-16 relative overflow-hidden shadow-2xl">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-xl">
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight">
-                Ready to ride?
-              </h2>
-              <p className="text-slate-300 text-lg mt-3">
-                Join thousands who've switched to a calmer commute.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-bold">
-                <span className="inline-flex items-center gap-1.5 bg-amber-400/15 text-amber-300 border border-amber-400/30 px-3.5 py-2 rounded-full">
-                  <Sparkles size={14} /> Up to ₹200 Tourflo Cash on signup
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 px-3.5 py-2 rounded-full">
-                  <ShieldCheck size={14} /> ISO 27001:2022 Certified
-                </span>
-              </div>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                to="/routes"
-                className="inline-flex items-center gap-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-base shadow-xl shadow-amber-400/20 transition-all hover:scale-105"
+          <div className="grid md:grid-cols-2 gap-7">
+            {POLICY_CARDS.map((card) => (
+              <div
+                key={card.type}
+                className="p-8 rounded-[2rem] bg-[#F8F8F6] border border-slate-200/80 flex flex-col justify-between"
               >
-                <span>Book AC Bus Now</span>
-                <ArrowRight size={20} />
-              </Link>
-            </div>
+                <div>
+                  <span className="text-xs font-extrabold uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+                    {card.type}
+                  </span>
+                  <h3 className="text-2xl font-extrabold text-[#0B1F3A] mt-4">
+                    {card.highlight}
+                  </h3>
+                  <p className="text-xs font-bold text-emerald-700 mt-1 flex items-center gap-1.5">
+                    <Clock size={14} /> {card.window}
+                  </p>
+
+                  <ul className="mt-5 space-y-2.5">
+                    {card.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2 text-sm text-slate-600 font-medium">
+                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 5. FOOTER */}
+      {/* 4. SAFETY & RELIABILITY GUARANTEES */}
+      <section className="max-w-6xl mx-auto px-6 py-20">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            {
+              icon: ShieldCheck,
+              title: 'ISO 27001:2022 Certified',
+              desc: 'Enterprise-grade safety, verified captains & reserved seating for women.',
+            },
+            {
+              icon: Navigation,
+              title: 'Live GPS Tracking',
+              desc: 'Track your bus on the map and share live trip status with family.',
+            },
+            {
+              icon: Bus,
+              title: '99.99% Fleet Uptime',
+              desc: '2% standby bus buffer in every cluster ensures zero stranded commuters.',
+            },
+            {
+              icon: PhoneCall,
+              title: '60-Sec Human Support',
+              desc: 'Real operations specialists on call & WhatsApp during every shift.',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="bg-white p-6 rounded-3xl border border-slate-200/80">
+                <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                  <Icon size={22} />
+                </div>
+                <h3 className="text-lg font-extrabold text-[#0B1F3A]">{item.title}</h3>
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 5. FAQS ACCORDION */}
+      <section className="max-w-4xl mx-auto px-6 pb-20">
+        <div className="text-center mb-10">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+            FAQs
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] mt-2">
+            Common questions, answered.
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={item.q}
+                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden"
+              >
+                <button
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm md:text-base text-[#0B1F3A]"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180 text-amber-500' : 'text-slate-400'
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. READY TO RIDE CTA */}
+      <section className="max-w-6xl mx-auto px-6 pb-20">
+        <div className="bg-[#0B1F3A] text-white rounded-[2.5rem] p-10 md:p-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-3xl md:text-5xl font-extrabold">Ready to ride?</h2>
+            <p className="text-slate-300 mt-2 text-base">
+              Pick your route and lock your AC window seat in 60 seconds.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/book"
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-4 rounded-2xl text-sm transition"
+            >
+              Book Now
+            </Link>
+            <Link
+              to="/routes"
+              className="bg-white/10 hover:bg-white/15 text-white font-bold px-7 py-4 rounded-2xl text-sm transition"
+            >
+              View Routes
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FOOTER */}
       <Footer />
     </div>
   );
