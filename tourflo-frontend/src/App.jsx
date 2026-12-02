@@ -31,18 +31,40 @@ function AnimatedRoutes({ refreshTrigger, onBookingUpdated }) {
         exit={{ opacity: 0, y: -14 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
       >
+
         <Routes location={location}>
-          <Route path="/" element={<Navigate to="/routes" replace />} />
-          <Route path="/routes" element={<AvailableRoutesPage refreshTrigger={refreshTrigger} />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          {/* Default Homepage */}
+          <Route
+            path="/"
+            element={<Navigate to="/how-it-works" replace />}
+          />
+
+          <Route
+            path="/how-it-works"
+            element={<HowItWorksPage />}
+          />
+
+          <Route
+            path="/routes"
+            element={<AvailableRoutesPage refreshTrigger={refreshTrigger} />}
+          />
+
           <Route path="/rentals" element={<RentalsPage />} />
           <Route path="/luxe-cabs" element={<LuxeCabsPage />} />
           <Route path="/corporate" element={<CorporatePage />} />
           <Route path="/corporate-pass" element={<CorporatePassPage />} />
           <Route path="/ads" element={<AdsPage />} />
           <Route path="/careers" element={<CareersPage />} />
-          <Route path="/book" element={<BookNowPage onBookingUpdated={onBookingUpdated} />} />
+
+          <Route
+            path="/book"
+            element={<BookNowPage onBookingUpdated={onBookingUpdated} />}
+          />
+
+          {/* Unknown URL */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+
       </motion.div>
     </AnimatePresence>
   );
