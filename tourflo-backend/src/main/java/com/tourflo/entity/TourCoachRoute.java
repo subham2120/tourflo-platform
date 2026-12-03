@@ -1,4 +1,3 @@
-
 package com.tourflo.entity;
 
 import jakarta.persistence.*;
@@ -16,6 +15,9 @@ public class TourCoachRoute {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 40)
+    private String busNumber; // e.g. MH-01-TF-409
+
     private String tourTitle;
 
     private String pickupCity;
@@ -24,7 +26,6 @@ public class TourCoachRoute {
 
     private String duration;
 
-    // Estimated journey duration in minutes
     @Column(name = "estimated_travel_minutes")
     private Integer estimatedTravelMinutes;
 

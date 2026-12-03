@@ -1,10 +1,11 @@
-
 import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth() || {};
 
   const navItems = [
     { path: '/how-it-works', label: 'How It Works' },
@@ -22,7 +23,6 @@ export default function Navbar() {
   return (
     <div className="sticky top-3 z-50 px-3 sm:px-4">
       <nav className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md shadow-lg shadow-slate-200/60 border border-slate-100 rounded-full px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-
         {/* Logo */}
         <Link
           to="/routes"
@@ -33,7 +33,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-6 text-[13px] font-semibold text-slate-600">
+        <div className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-semibold text-slate-600">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
@@ -58,6 +58,25 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          {user ? (
+            <Link
+              to="/profile"
+              onClick={closeMenu}
+              className="hidden sm:inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-[#0B1F3A] text-xs font-extrabold px-3.5 py-2 rounded-full transition whitespace-nowrap"
+            >
+              <User size={14} />
+              <span>{user.name.split(' ')[0]}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className="hidden sm:inline-flex items-center text-xs font-bold text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 px-3.5 py-2 rounded-full transition whitespace-nowrap"
+            >
+              Login
+            </Link>
+          )}
+
           <Link
             to="/book"
             onClick={closeMenu}
@@ -109,6 +128,37 @@ export default function Navbar() {
                 )}
               </NavLink>
             ))}
+
+            {/* Mobile Customer Account Links */}
+            <div className="border-t border-slate-100 mt-2 pt-2 flex gap-2 px-2">
+              {user ? (
+                <Link
+                  to="/profile"
+                  onClick={closeMenu}
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-amber-100 text-[#0B1F3A] text-xs font-extrabold py-2.5 rounded-xl"
+                >
+                  <User size={14} />
+                  <span>My Profile ({user.name.split(' ')[0]})</span>
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="flex-1 text-center border border-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={closeMenu}
+                    className="flex-1 text-center bg-amber-400 text-slate-950 text-xs font-extrabold py-2.5 rounded-xl"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

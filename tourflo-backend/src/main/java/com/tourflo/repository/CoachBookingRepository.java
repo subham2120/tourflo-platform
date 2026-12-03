@@ -18,6 +18,10 @@ public interface CoachBookingRepository extends JpaRepository<CoachBooking, Long
 
     List<CoachBooking> findByPassengerPhoneOrderByBookedAtDesc(String phone);
 
+    long countByTourRoute_Id(Long routeId);
+
+    long countByStatus(String status);
+
     List<CoachBooking> findByTourRoute_IdAndTravelDateAndStatus(
             Long routeId, LocalDate travelDate, String status);
 
