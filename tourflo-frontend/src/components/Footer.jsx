@@ -72,7 +72,7 @@ export default function Footer() {
 
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-3">
-          <p>© {new Date().getFullYear()} Tourflo [Company Legal Name Placeholder]. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Tourflo [Beltuz company]. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link to="/login" className="hover:text-amber-400 transition">Customer Login</Link>
             <Link to="/admin/login" className="hover:text-amber-400 transition">Admin Portal</Link>

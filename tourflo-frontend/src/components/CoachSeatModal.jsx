@@ -31,6 +31,7 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
   const { user, authLoading } = useAuth() || {};
   const navigate = useNavigate();
   const location = useLocation();
+  const checkoutFormRef = useRef(null);
 
   const [selectedSeat, setSelectedSeat] = useState(null);
   const [boardingPoint, setBoardingPoint] = useState(
@@ -50,7 +51,7 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
   const [seatsError, setSeatsError] = useState('');
   const latestRequestRef = useRef(0);
 
-  // Immediately redirect unauthenticated users to /login when Book is clicked
+  // Redirect unauthenticated users to /login immediately
   useEffect(() => {
     if (!authLoading && !user) {
       onClose?.();
@@ -161,6 +162,14 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
     setSelectedSeat(null);
   };
 
+  const handleSeatClick = (seat) => {
+    setSelectedSeat(seat);
+    // Smoothly scroll down to payment button on smaller screens
+    setTimeout(() => {
+      checkoutFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
+  };
+
   const handleBook = async (event) => {
     event.preventDefault();
 
@@ -221,7 +230,7 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
         disabled={disabled}
         aria-label={`Seat ${seat}${booked ? ', booked' : ''}`}
         aria-pressed={active}
-        onClick={() => setSelectedSeat(seat)}
+        onClick={() => handleSeatClick(seat)}
         className={`w-10 h-10 rounded-xl text-xs font-extrabold transition ${
           booked
             ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
@@ -258,7 +267,7 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
           <div className="pr-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-950 bg-amber-400 px-2.5 py-0.5 rounded-full">
-                <Zap size={12} /> AC Bus Seat Booking
+                <Zap size={12} /> {tour?.busNumber || 'AC Bus Seat Booking'}
               </span>
               {seatsReady && !seatsLoading && (
                 <span className="text-[11px] font-bold text-emerald-300">
@@ -375,7 +384,7 @@ export default function CoachSeatModal({ tour, onClose, onSuccess, initialTravel
           </div>
 
           {/* Passenger Details & Razorpay Payment Trigger */}
-          <form onSubmit={handleBook} className="space-y-3">
+          <form ref={checkoutFormRef} onSubmit={handleBook} className="space-y-3">
             <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs">
               <span className="font-bold text-emerald-800">
                 Signed in as {user.name} ({user.email})

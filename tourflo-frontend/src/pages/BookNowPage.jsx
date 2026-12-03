@@ -1,218 +1,153 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  Zap,
-  RotateCcw,
   MapPin,
   Clock,
   Calendar,
-  QrCode,
-  Bus,
-  ArrowRight,
-  Ban,
-  RefreshCw,
-  Ticket,
-  Search,
-  Printer,
+  User,
+  Phone,
   ShieldCheck,
+  RefreshCw,
+  ArrowLeft,
+  CheckCircle2,
+  Bus,
 } from 'lucide-react';
 import apiClient from '../api/apiClient';
 import { startTourfloPayment } from '../utils/razorpayCheckout';
+import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
-import PrintableTicket from '../components/PrintableTicket';
 
-const CITIES = ['Mumbai', 'Hyderabad', 'Delhi', 'Kolkata'];
-const ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
+const SEAT_COLUMNS_LEFT = ['A', 'B'];
+const SEAT_COLUMNS_RIGHT = ['C', 'D'];
+const MAX_SEAT_ROWS = 8;
+const SEATS_PER_ROW = 4;
 
-// Use the browser's local date (avoids UTC date shifting).
-const getLocalDate = () => {
+const getLocalDateString = () => {
   const now = new Date();
-  const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return localTime.toISOString().slice(0, 10);
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 };
 
 export default function BookNowPage({ onBookingUpdated }) {
-  const [selectedCity, setSelectedCity] = useState('Mumbai');
+  const { user } = useAuth() || {};
+
+  // Mobile Step Wizard: 1 = Route, 2 = Seat, 3 = Checkout
+  const [mobileStep, setMobileStep] = useState(1);
+
   const [routes, setRoutes] = useState([]);
   const [routesLoading, setRoutesLoading] = useState(true);
-  const [selectedRoute, setSelectedRoute] = useState(null);
+  const [selectedCity, setSelectedCity] = useState('ALL');
+  const [selectedTour, setSelectedTour] = useState(null);
+
+  // Seat & Filter State
+  const [seatFilter, setSeatFilter] = useState('ALL'); // ALL | WINDOW | AISLE
   const [selectedSeat, setSelectedSeat] = useState(null);
   const [bookedSeats, setBookedSeats] = useState([]);
   const [seatsLoading, setSeatsLoading] = useState(false);
   const [seatsError, setSeatsError] = useState('');
-  const seatRequestId = useRef(0);
-  const [seatFilter, setSeatFilter] = useState('ALL'); // 'ALL' | 'WINDOW' | 'AISLE'
-
-  // This is a browser-side selection timer only; it does not reserve a seat on the server.
-  const [holdSeconds, setHoldSeconds] = useState(300);
+  const latestSeatReqRef = useRef(0);
 
   // Checkout Form State
   const [boardingPoint, setBoardingPoint] = useState('');
-  const [travelDate, setTravelDate] = useState(getLocalDate);
-  const [passengerName, setPassengerName] = useState('');
-  const [passengerPhone, setPassengerPhone] = useState('');
+  const [travelDate, setTravelDate] = useState(getLocalDateString);
+  const [passengerName, setPassengerName] = useState(() => user?.name || '');
+  const [passengerPhone, setPassengerPhone] = useState(() => user?.phone || '');
   const [submitting, setSubmitting] = useState(false);
 
-  // Confirmed Ticket & Cancel State
-  const [confirmedTicket, setConfirmedTicket] = useState(null);
-  const [cancellingId, setCancellingId] = useState(null);
+  useEffect(() => {
+    if (user?.name && !passengerName) setPassengerName(user.name);
+    if (user?.phone && !passengerPhone) setPassengerPhone(user.phone);
+  }, [user?.name, user?.phone]);
 
-  // Dynamic My Bookings Lookup by Phone
-  const [lookupPhone, setLookupPhone] = useState('');
-  const [myBookings, setMyBookings] = useState([]);
-  const [lookupLoading, setLookupLoading] = useState(false);
-
-  const fetchCityRoutes = useCallback(async (city, keepRouteId = null) => {
-    setRoutesLoading(true);
-    try {
-      const res = await apiClient.get('/tours/search', {
-        params: { pickup: city, destination: '' },
-      });
-      const list = Array.isArray(res.data) ? res.data : [];
-      setRoutes(list);
-
-      if (list.length > 0) {
-        const matched = keepRouteId ? list.find((r) => r.id === keepRouteId) : null;
-        const active = matched || list[0];
-        setSelectedRoute(active);
-        setBoardingPoint((prev) =>
-          active.boardingPoints?.includes(prev) ? prev : active.boardingPoints?.[0] || active.pickupCity
-        );
-      } else {
-        setSelectedRoute(null);
+  // Load all active AC bus routes
+  useEffect(() => {
+    const fetchRoutes = async () => {
+      setRoutesLoading(true);
+      try {
+        const res = await apiClient.get('/tours/search');
+        const list = Array.isArray(res.data) ? res.data : [];
+        setRoutes(list);
+        if (list.length > 0) {
+          setSelectedTour(list[0]);
+          setBoardingPoint(list[0].boardingPoints?.[0] || list[0].pickupCity || '');
+        }
+      } catch (err) {
+        console.error('Routes fetch error:', err);
+      } finally {
+        setRoutesLoading(false);
       }
-    } catch (err) {
-      console.error('Dynamic routes fetch error:', err);
-      setRoutes([]);
-      setSelectedRoute(null);
-    } finally {
-      setRoutesLoading(false);
-    }
+    };
+    fetchRoutes();
   }, []);
 
-  // Load booked seats for one route and one travel date.
-  const fetchBookedSeats = useCallback(async (routeId, date) => {
-    const requestId = ++seatRequestId.current;
+  const cities = useMemo(() => {
+    const unique = new Set(
+      routes.map((r) => (r.pickupCity || '').trim()).filter(Boolean)
+    );
+    return ['ALL', ...Array.from(unique)];
+  }, [routes]);
 
-    if (!routeId || !date) {
-      setBookedSeats([]);
-      setSeatsError('');
-      setSeatsLoading(false);
-      return [];
-    }
+  const filteredRoutes = useMemo(() => {
+    if (selectedCity === 'ALL') return routes;
+    return routes.filter((r) => (r.pickupCity || '').trim() === selectedCity);
+  }, [routes, selectedCity]);
 
+  // Fetch booked seats for selected route & travel date
+  const fetchBookedSeats = useCallback(async (tourId, date) => {
+    if (!tourId || !date) return;
+    const reqId = ++latestSeatReqRef.current;
     setSeatsLoading(true);
     setSeatsError('');
-
     try {
-      const res = await apiClient.get(`/tours/${routeId}/seats`, {
+      const res = await apiClient.get(`/tours/${tourId}/seats`, {
         params: { date },
       });
-
+      if (reqId !== latestSeatReqRef.current) return;
       const seats = Array.isArray(res.data)
         ? res.data
         : Array.isArray(res.data?.bookedSeats)
-        ? res.data.bookedSeats
-        : [];
-
-      // Ignore an older response if the user changed route/date while it was loading.
-      if (requestId === seatRequestId.current) {
-        setBookedSeats(seats);
-      }
-
-      return seats;
+          ? res.data.bookedSeats
+          : [];
+      setBookedSeats(seats);
     } catch (err) {
-      console.error('Booked seats fetch error:', err);
-      if (requestId === seatRequestId.current) {
-        setBookedSeats([]);
-        setSeatsError('Seat availability load nahi ho paayi. Please retry karein.');
-      }
-      return null;
+      if (reqId !== latestSeatReqRef.current) return;
+      setBookedSeats([]);
+      setSeatsError(err.response?.data?.message || 'Could not load seat availability.');
     } finally {
-      if (requestId === seatRequestId.current) {
-        setSeatsLoading(false);
-      }
+      if (reqId === latestSeatReqRef.current) setSeatsLoading(false);
     }
   }, []);
 
-  const fetchBookingsByPhone = useCallback(async (phone) => {
-    const clean = phone.trim();
-    if (!clean) return;
-    setLookupLoading(true);
-    try {
-      const res = await apiClient.get('/tours/bookings', {
-        params: { phone: clean },
-      });
-      setMyBookings(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error('Bookings lookup error:', err);
-      setMyBookings([]);
-    } finally {
-      setLookupLoading(false);
-    }
-  }, []);
-
-  // Initial + City change dynamic load
   useEffect(() => {
-    fetchCityRoutes(selectedCity);
-    setSelectedSeat(null);
-    setConfirmedTicket(null);
-  }, [selectedCity, fetchCityRoutes]);
-
-  // Fetch seat availability whenever the selected route or travel date changes.
-  useEffect(() => {
-    setSelectedSeat(null);
-    if (selectedRoute?.id) {
-      fetchBookedSeats(selectedRoute.id, travelDate);
-    } else {
-      // Invalidate any seat request that may still be running for the previous route.
-      fetchBookedSeats(null, travelDate);
+    if (selectedTour?.id) {
+      setSelectedSeat(null);
+      fetchBookedSeats(selectedTour.id, travelDate);
     }
-  }, [selectedRoute?.id, travelDate, fetchBookedSeats]);
+  }, [selectedTour?.id, travelDate, fetchBookedSeats]);
 
-  // Countdown timer when a seat is selected
-  useEffect(() => {
-    if (!selectedSeat) {
-      setHoldSeconds(300);
-      return;
-    }
-    setHoldSeconds(300);
-    const timer = setInterval(() => {
-      setHoldSeconds((prev) => {
-        if (prev <= 1) {
-          setSelectedSeat(null);
-          return 300;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [selectedSeat]);
-
-  const handleRouteSelect = (route) => {
-    setSelectedRoute(route);
-    setBoardingPoint(route.boardingPoints?.[0] || route.pickupCity);
+  // Handlers
+  const handleSelectRoute = (tour) => {
+    setSelectedTour(tour);
+    setBoardingPoint(tour?.boardingPoints?.[0] || tour?.pickupCity || '');
     setSelectedSeat(null);
-    setConfirmedTicket(null);
+    setMobileStep(2); // Automatically advance to Seat selection on phone
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isSeatAllowedByFilter = (seat) => {
-    if (seatFilter === 'WINDOW') return seat.endsWith('A') || seat.endsWith('D');
-    if (seatFilter === 'AISLE') return seat.endsWith('B') || seat.endsWith('C');
-    return true;
+  const handleSelectSeat = (seat) => {
+    setSelectedSeat(seat);
+    setMobileStep(3); // Automatically advance to Checkout on phone
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const baseFare = Number(selectedRoute?.farePerSeat || 0);
-  // Fare is calculated by the backend. Client-side wallet discounts are not enabled yet.
-  const finalFare = baseFare;
-
-  const handleConfirmBooking = async (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
-    if (!selectedRoute || !selectedSeat || seatsLoading || seatsError) return;
+    if (!selectedTour?.id || !selectedSeat || !boardingPoint) return;
 
     setSubmitting(true);
     try {
-      const result = await startTourfloPayment(selectedRoute.id, {
+      const result = await startTourfloPayment(selectedTour.id, {
         seatNumber: selectedSeat,
         boardingPoint,
         travelDate,
@@ -220,590 +155,461 @@ export default function BookNowPage({ onBookingUpdated }) {
         passengerPhone: passengerPhone.trim(),
       });
 
-      if (result.status === 'dismissed') return;
-      if (result.status !== 'success') {
-        alert(result.message || 'Payment verify nahi ho paya. My Tickets mein status check karein.');
-        return;
+      if (result.status === 'success') {
+        await fetchBookedSeats(selectedTour.id, travelDate);
+        setSelectedSeat(null);
+        setMobileStep(1);
+        onBookingUpdated?.();
+      } else if (result.status === 'failed' || result.status === 'verification_failed') {
+        alert(result.message || 'Payment could not be completed. Please try again.');
+        await fetchBookedSeats(selectedTour.id, travelDate);
       }
-
-      const bookedObj = {
-        ...result.booking,
-        tourRoute: selectedRoute,
-        finalFare: result.booking.amountPaid ?? result.booking.bookingAmount ?? finalFare,
-      };
-      setConfirmedTicket(bookedObj);
-      setSelectedSeat(null);
-      setLookupPhone(passengerPhone);
-
-      await fetchCityRoutes(selectedCity, selectedRoute.id);
-      await fetchBookedSeats(selectedRoute.id, travelDate);
-      await fetchBookingsByPhone(passengerPhone);
-      if (onBookingUpdated) onBookingUpdated();
     } catch (err) {
-      console.error('Payment flow error:', err);
-      alert(err.response?.data?.message || err.message || 'Payment start nahi ho paya.');
-      if (selectedRoute?.id) await fetchBookedSeats(selectedRoute.id, travelDate);
+      alert(err.response?.data?.message || err.message || 'Could not initiate payment.');
+      await fetchBookedSeats(selectedTour.id, travelDate);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleCancelBooking = async (bookingId, phoneToRefresh) => {
-    if (!bookingId) return;
-    if (!window.confirm('Kya aap ye ticket cancel karke seat turant free karna chahte hain?')) return;
+  const totalSeats = Math.min(
+    MAX_SEAT_ROWS * SEATS_PER_ROW,
+    Math.max(1, Number(selectedTour?.totalSeats) || 32)
+  );
+  const totalRows = Math.ceil(totalSeats / SEATS_PER_ROW);
+  const freeSeatsCount = Math.max(0, totalSeats - bookedSeats.length);
 
-    setCancellingId(bookingId);
-    try {
-      await apiClient.put(`/tours/bookings/${bookingId}/cancel`);
-      if (confirmedTicket?.id === bookingId) {
-        setConfirmedTicket(null);
-      }
-      await fetchCityRoutes(selectedCity, selectedRoute?.id);
-      if (selectedRoute?.id) {
-        await fetchBookedSeats(selectedRoute.id, travelDate);
-      }
-      const targetPhone = phoneToRefresh || lookupPhone;
-      if (targetPhone) await fetchBookingsByPhone(targetPhone);
-      if (onBookingUpdated) onBookingUpdated();
-    } catch (err) {
-      alert(err.response?.data?.message || 'Cancel karne mein error aaya.');
-    } finally {
-      setCancellingId(null);
-    }
+  const boardingOptions =
+    Array.isArray(selectedTour?.boardingPoints) && selectedTour.boardingPoints.length > 0
+      ? selectedTour.boardingPoints
+      : selectedTour?.pickupCity
+        ? [selectedTour.pickupCity]
+        : [];
+
+  const renderSeatButton = (row, col) => {
+    const index = (row - 1) * SEATS_PER_ROW + ['A', 'B', 'C', 'D'].indexOf(col);
+    if (index >= totalSeats) return <span key={`${row}${col}`} className="w-10 h-10" />;
+
+    const seat = `${row}${col}`;
+    const booked = bookedSeats.includes(seat);
+    const active = selectedSeat === seat;
+    const isWindow = col === 'A' || col === 'D';
+    const isAisle = col === 'B' || col === 'C';
+    const dimmed =
+      (seatFilter === 'WINDOW' && !isWindow) ||
+      (seatFilter === 'AISLE' && !isAisle);
+
+    return (
+      <button
+        key={seat}
+        type="button"
+        disabled={booked || seatsLoading || submitting}
+        onClick={() => handleSelectSeat(seat)}
+        className={`w-10 h-10 rounded-xl text-xs font-extrabold transition ${
+          booked
+            ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            : active
+              ? 'bg-amber-400 text-slate-950 ring-2 ring-[#0B1F3A] shadow-sm'
+              : dimmed
+                ? 'bg-slate-50 border border-slate-200 text-slate-300'
+                : 'bg-white border border-slate-300 text-slate-800 hover:border-amber-400'
+        }`}
+      >
+        {seat}
+      </button>
+    );
   };
 
-  const mins = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
-  const secs = String(holdSeconds % 60).padStart(2, '0');
-
   return (
-    <div className="bg-[#F8F8F6] text-[#0B1F3A] min-h-screen">
-      {/* 1. DYNAMIC EXPRESS BOOKING HEADER */}
-      <section className="bg-[#0B1F3A] text-white pt-10 pb-14 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div className="min-h-screen bg-[#F8F8F6] flex flex-col justify-between">
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+        {/* Top City Filter Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="inline-flex flex-wrap items-center gap-2.5 bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full mb-3">
-              <Zap size={14} className="text-amber-400" />
-              <span>60-Second Dynamic Seat Engine</span>
-              <span>•</span>
-              <RotateCcw size={13} />
-              <span>Instant Anytime Cancel</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              Book your AC bus seat now.
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
+              Express AC Bus Booking
             </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Select route, pick your seat, and complete instant Razorpay checkout
+            </p>
           </div>
 
-          {/* City Switcher Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {CITIES.map((city) => (
+          <div className="flex flex-wrap gap-2">
+            {cities.map((city) => (
               <button
                 key={city}
-                onClick={() => setSelectedCity(city)}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition ${
+                type="button"
+                onClick={() => {
+                  setSelectedCity(city);
+                  setMobileStep(1);
+                }}
+                className={`px-3.5 py-2 rounded-full text-xs font-extrabold transition ${
                   selectedCity === city
-                    ? 'bg-amber-400 text-slate-950 shadow-lg'
-                    : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                    ? 'bg-[#0B1F3A] text-amber-400'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {city}
+                {city === 'ALL' ? `All Cities (${routes.length})` : city}
               </button>
             ))}
-            <button
-              onClick={() => {
-                fetchCityRoutes(selectedCity, selectedRoute?.id);
-                if (selectedRoute?.id) fetchBookedSeats(selectedRoute.id, travelDate);
-              }}
-              title="Refresh routes and seats"
-              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 transition"
-            >
-              <RefreshCw size={16} className={routesLoading ? 'animate-spin' : ''} />
-            </button>
           </div>
         </div>
-      </section>
 
-      {/* 2. 3-STEP LIVE INTERACTIVE BOOKING CONSOLE */}
-      <section className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* COLUMN 1: STEP 1 — SELECT ROUTE & SLOT (4 Cols) */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-                Step 01 · Select Route ({selectedCity})
+        {/* MOBILE-ONLY STEP PROGRESS INDICATOR (< lg) */}
+        <div className="lg:hidden bg-white rounded-2xl border border-slate-200 p-2 grid grid-cols-3 gap-1.5 text-xs">
+          {[
+            { step: 1, label: '1. Route', done: Boolean(selectedTour) },
+            { step: 2, label: '2. Seat', done: Boolean(selectedSeat), disabled: !selectedTour },
+            { step: 3, label: '3. Pay', done: false, disabled: !selectedSeat },
+          ].map((item) => (
+            <button
+              key={item.step}
+              type="button"
+              disabled={item.disabled}
+              onClick={() => setMobileStep(item.step)}
+              className={`py-2.5 px-2 rounded-xl font-extrabold flex items-center justify-center gap-1 transition ${
+                mobileStep === item.step
+                  ? 'bg-[#0B1F3A] text-amber-400'
+                  : item.disabled
+                    ? 'text-slate-300 cursor-not-allowed'
+                    : 'bg-slate-50 text-slate-700'
+              }`}
+            >
+              {item.done && mobileStep !== item.step && (
+                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+              )}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* 3-STEP GRID (Responsive Wizard on Mobile, 3 Columns on Desktop) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* ==============================================================
+              STEP 01: SELECT ROUTE
+             ============================================================== */}
+          <div
+            className={`lg:col-span-4 space-y-3 ${
+              mobileStep !== 1 ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
+                STEP 01 · SELECT ROUTE ({selectedCity})
               </span>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                ● {routes.length} live
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                • {filteredRoutes.length} live
               </span>
             </div>
 
-            {routesLoading && routes.length === 0 ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((n) => (
-                  <div key={n} className="h-28 rounded-3xl bg-slate-200/70 animate-pulse" />
-                ))}
+            {routesLoading ? (
+              <div className="bg-white rounded-3xl p-8 text-center text-xs font-semibold text-slate-500 border border-slate-200">
+                Loading active AC bus routes...
               </div>
-            ) : routes.length === 0 ? (
-              <div className="bg-white p-8 rounded-3xl border border-dashed border-slate-300 text-center space-y-2">
-                <p className="text-sm font-extrabold text-slate-700">
-                  {selectedCity} mein abhi koi route database mein nahi mila.
-                </p>
-                <p className="text-xs text-slate-500">
-                  MySQL `tour_coach_routes` check karein ya doosri city chunein.
-                </p>
+            ) : filteredRoutes.length === 0 ? (
+              <div className="bg-white rounded-3xl p-8 text-center text-xs font-semibold text-slate-500 border border-slate-200">
+                No routes available for this city.
               </div>
             ) : (
-              <div className="space-y-3">
-                {routes.map((route) => {
-                  const isSelected = selectedRoute?.id === route.id;
-                  const totalSeats = Number(route.totalSeats || 32);
-                  const freeSeats = Math.max(0, totalSeats - bookedSeats.length);
-
+              <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+                {filteredRoutes.map((route) => {
+                  const isSelected = selectedTour?.id === route.id;
                   return (
-                    <motion.div
+                    <button
                       key={route.id}
-                      whileHover={{ x: 3 }}
-                      onClick={() => handleRouteSelect(route)}
-                      className={`cursor-pointer p-5 rounded-3xl border-2 transition-all ${
+                      type="button"
+                      onClick={() => handleSelectRoute(route)}
+                      className={`w-full text-left p-5 rounded-3xl border transition ${
                         isSelected
-                          ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-xl'
-                          : 'bg-white border-slate-200/90 hover:border-amber-400'
+                          ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-lg'
+                          : 'bg-white hover:border-amber-400 text-[#0B1F3A] border-slate-200'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs font-bold">
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-                            isSelected ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-800'
+                          className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                            isSelected
+                              ? 'bg-amber-400 text-slate-950'
+                              : 'bg-amber-100 text-amber-800'
                           }`}
                         >
                           <Clock size={11} /> {route.departureTime}
                         </span>
-                        <span className={isSelected ? 'text-emerald-400' : 'text-emerald-600'}>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            isSelected ? 'text-emerald-300' : 'text-emerald-700'
+                          }`}
+                        >
                           {isSelected
-                            ? seatsLoading
-                              ? 'Checking...'
-                              : seatsError
-                              ? 'Unavailable'
-                              : `${freeSeats}/${totalSeats} free`
-                            : `${totalSeats} seats`}
+                            ? `${freeSeatsCount}/${totalSeats} free`
+                            : `${route.totalSeats || 32} seats`}
                         </span>
                       </div>
 
-                      <h3 className="text-base font-extrabold mt-2.5">{route.tourTitle}</h3>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <p className={`text-xs ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
-                          {route.coachType}
-                        </p>
-                        <span className={`text-sm font-black ${isSelected ? 'text-amber-400' : 'text-[#0B1F3A]'}`}>
+                      <h3 className="text-sm sm:text-base font-extrabold mt-2.5 leading-snug">
+                        {route.tourTitle}
+                      </h3>
+
+                      <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-current/10 text-xs">
+                        <span className={isSelected ? 'text-slate-300' : 'text-slate-500'}>
+                          {route.coachType || 'AC Coach'}
+                        </span>
+                        <span
+                          className={`text-sm font-extrabold ${
+                            isSelected ? 'text-amber-400' : 'text-[#0B1F3A]'
+                          }`}
+                        >
                           ₹{route.farePerSeat}
                         </span>
                       </div>
-                    </motion.div>
+                    </button>
                   );
                 })}
               </div>
             )}
           </div>
 
-          {/* COLUMN 2: STEP 2 — LIVE AC BUS SEAT MAP + WINDOW/AISLE FILTER (4 Cols) */}
-          <div className="lg:col-span-4 bg-white rounded-[2rem] border border-slate-200 p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-                  Step 02 · Pick Your Seat
-                </span>
-                <h3 className="text-lg font-extrabold text-[#0B1F3A] mt-0.5">
-                  {selectedRoute ? selectedRoute.coachType : 'No route selected'}
-                </h3>
-              </div>
-              <Bus size={22} className="text-slate-400" />
+          {/* ==============================================================
+              STEP 02: PICK YOUR SEAT
+             ============================================================== */}
+          <div
+            className={`lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs ${
+              mobileStep !== 2 ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {/* Mobile Back Button */}
+            <div className="lg:hidden mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setMobileStep(1)}
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B1F3A] bg-slate-100 px-3 py-1.5 rounded-xl"
+              >
+                <ArrowLeft size={14} /> Change Route
+              </button>
+              <span className="text-xs font-extrabold text-amber-700">
+                ₹{selectedTour?.farePerSeat ?? '--'} / seat
+              </span>
             </div>
 
-            {/* Window / Aisle Filter Pills */}
-            <div className="flex items-center gap-1.5 mt-4 bg-[#F8F8F6] p-1 rounded-xl text-[11px] font-extrabold">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
+                  STEP 02 · PICK YOUR SEAT
+                </span>
+                <h2 className="text-lg font-extrabold text-[#0B1F3A] mt-0.5">
+                  {selectedTour?.coachType || 'Volvo 9600 AC Recliner'}
+                </h2>
+                <p className="text-[11px] text-slate-500 lg:hidden mt-0.5">
+                  {selectedTour?.tourTitle}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-[#0B1F3A] shrink-0">
+                <Bus size={18} />
+              </div>
+            </div>
+
+            {/* Seat Type Filter Pills */}
+            <div className="grid grid-cols-3 gap-2 my-4">
               {[
                 { id: 'ALL', label: 'All Seats' },
                 { id: 'WINDOW', label: 'Window (A/D)' },
                 { id: 'AISLE', label: 'Aisle (B/C)' },
-              ].map((f) => (
+              ].map((tab) => (
                 <button
-                  key={f.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setSeatFilter(f.id)}
-                  className={`flex-1 py-1.5 rounded-lg transition ${
-                    seatFilter === f.id
-                      ? 'bg-[#0B1F3A] text-amber-400 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-950'
+                  onClick={() => setSeatFilter(tab.id)}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${
+                    seatFilter === tab.id
+                      ? 'bg-[#0B1F3A] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  {f.label}
+                  {tab.label}
                 </button>
               ))}
             </div>
 
             {/* Legend */}
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 my-3 px-1">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pb-3 mb-3 border-b border-slate-100">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-white border border-slate-300 inline-block" /> Free
+                <span className="w-3 h-3 rounded bg-white border border-slate-300" /> Free
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-amber-400 inline-block" /> Selected
+                <span className="w-3 h-3 rounded bg-amber-400" /> Selected
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-slate-200 inline-block" /> Booked
+                <span className="w-3 h-3 rounded bg-slate-200" /> Booked
               </span>
             </div>
 
-            {selectedRoute && seatsLoading && (
-              <p className="text-xs text-slate-500 text-center my-3">
-                Loading seats for {travelDate}...
+            <div className="flex justify-between text-[10px] font-extrabold text-slate-400 mb-2.5 px-1">
+              <span>WINDOW</span>
+              <span>CAPTAIN →</span>
+            </div>
+
+            {seatsLoading ? (
+              <div className="py-10 text-center text-xs font-semibold text-slate-500">
+                Checking seat availability for {travelDate}...
+              </div>
+            ) : seatsError ? (
+              <div className="py-8 text-center space-y-3">
+                <p className="text-xs font-semibold text-rose-600">{seatsError}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchBookedSeats(selectedTour?.id, travelDate)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold"
+                >
+                  <RefreshCw size={13} /> Retry
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2 max-w-[260px] mx-auto">
+                {Array.from({ length: totalRows }, (_, i) => i + 1).map((row) => (
+                  <div key={row} className="flex justify-between items-center">
+                    <div className="flex gap-2">
+                      {SEAT_COLUMNS_LEFT.map((col) => renderSeatButton(row, col))}
+                    </div>
+                    <span className="text-[9px] font-extrabold text-slate-300">AISLE</span>
+                    <div className="flex gap-2">
+                      {SEAT_COLUMNS_RIGHT.map((col) => renderSeatButton(row, col))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* ==============================================================
+              STEP 03: 60-SEC CHECKOUT & PAYMENT
+             ============================================================== */}
+          <div
+            className={`lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs ${
+              mobileStep !== 3 ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {/* Mobile Back Button */}
+            <div className="lg:hidden mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setMobileStep(2)}
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B1F3A] bg-slate-100 px-3 py-1.5 rounded-xl"
+              >
+                <ArrowLeft size={14} /> Change Seat
+              </button>
+              {selectedSeat && (
+                <span className="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">
+                  Seat {selectedSeat}
+                </span>
+              )}
+            </div>
+
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
+              STEP 03 · 60-SEC CHECKOUT
+            </span>
+            <h2 className="text-lg font-extrabold text-[#0B1F3A] mt-0.5">
+              {selectedSeat
+                ? `Seat ${selectedSeat} • ₹${selectedTour?.farePerSeat ?? '--'}`
+                : 'Select a seat from Step 02'}
+            </h2>
+            {selectedTour && (
+              <p className="text-xs text-slate-500 mt-0.5">
+                {selectedTour.tourTitle} ({selectedTour.departureTime})
               </p>
             )}
 
-            {selectedRoute && seatsError && (
-              <div className="my-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center">
-                <p className="text-xs text-rose-700">{seatsError}</p>
-                <button
-                  type="button"
-                  onClick={() => fetchBookedSeats(selectedRoute.id, travelDate)}
-                  className="mt-2 text-xs font-bold text-rose-800 underline"
+            <form onSubmit={handleCheckout} className="mt-5 space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-slate-600 flex items-center gap-1 mb-1">
+                  <MapPin size={13} /> Boarding Stop
+                </label>
+                <select
+                  required
+                  value={boardingPoint}
+                  onChange={(e) => setBoardingPoint(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
                 >
-                  Retry seat loading
-                </button>
-              </div>
-            )}
-
-            {/* Coach Seat Grid */}
-            {selectedRoute && (
-              <div className="bg-[#F8F8F6] p-4 rounded-2xl border border-slate-200/70">
-                <div className="flex justify-between text-[10px] font-extrabold text-slate-400 mb-3">
-                  <span>WINDOW</span>
-                  <span>CAPTAIN →</span>
-                </div>
-
-                <div className="space-y-2">
-                  {ROWS.map((row) => (
-                    <div key={row} className="flex justify-between items-center">
-                      <div className="flex gap-2">
-                        {['A', 'B'].map((col) => {
-                          const seat = `${row}${col}`;
-                          const isBooked = bookedSeats.includes(seat);
-                          const isChosen = selectedSeat === seat;
-                          const matchesFilter = isSeatAllowedByFilter(seat);
-
-                          return (
-                            <button
-                              key={seat}
-                              type="button"
-                              disabled={isBooked || seatsLoading || Boolean(seatsError) || !matchesFilter}
-                              onClick={() => setSelectedSeat(seat)}
-                              className={`w-10 h-9 rounded-lg text-xs font-extrabold transition ${
-                                isBooked
-                                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                                  : isChosen
-                                  ? 'bg-amber-400 text-slate-950 ring-2 ring-[#0B1F3A] scale-105'
-                                  : matchesFilter
-                                  ? 'bg-white border border-slate-300 hover:border-amber-400 text-slate-800'
-                                  : 'bg-white/50 border border-slate-200/60 text-slate-300'
-                              }`}
-                            >
-                              {seat}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <span className="text-[9px] font-bold text-slate-300">AISLE</span>
-
-                      <div className="flex gap-2">
-                        {['C', 'D'].map((col) => {
-                          const seat = `${row}${col}`;
-                          const isBooked = bookedSeats.includes(seat);
-                          const isChosen = selectedSeat === seat;
-                          const matchesFilter = isSeatAllowedByFilter(seat);
-
-                          return (
-                            <button
-                              key={seat}
-                              type="button"
-                              disabled={isBooked || seatsLoading || Boolean(seatsError) || !matchesFilter}
-                              onClick={() => setSelectedSeat(seat)}
-                              className={`w-10 h-9 rounded-lg text-xs font-extrabold transition ${
-                                isBooked
-                                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                                  : isChosen
-                                  ? 'bg-amber-400 text-slate-950 ring-2 ring-[#0B1F3A] scale-105'
-                                  : matchesFilter
-                                  ? 'bg-white border border-slate-300 hover:border-amber-400 text-slate-800'
-                                  : 'bg-white/50 border border-slate-200/60 text-slate-300'
-                              }`}
-                            >
-                              {seat}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                  <option value="" disabled>
+                    Select boarding stop
+                  </option>
+                  {boardingOptions.map((stop, idx) => (
+                    <option key={`${stop}-${idx}`} value={stop}>
+                      {stop}
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
-            )}
-          </div>
 
-          {/* COLUMN 3: STEP 3 — INSTANT CHECKOUT OR LIVE BOARDING PASS (4 Cols) */}
-          <div className="lg:col-span-4">
-            <AnimatePresence mode="wait">
-              {confirmedTicket ? (
-                <motion.div
-                  key="boarding-pass"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="bg-[#0B1F3A] text-white rounded-[2rem] p-7 shadow-2xl relative overflow-hidden"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold px-3 py-1 rounded-full">
-                      ✓ SEAT {confirmedTicket.seatNumber} CONFIRMED
-                    </span>
-                    <span className="text-xs font-extrabold text-amber-400">
-                      #{confirmedTicket.id}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl font-extrabold mt-4">
-                    {confirmedTicket.tourRoute?.tourTitle}
-                  </h3>
-                  <p className="text-xs text-slate-300 mt-1">
-                    Passenger: <strong>{confirmedTicket.passengerName}</strong> ({confirmedTicket.passengerPhone})
-                  </p>
-
-                  <div className="my-5 border-t-2 border-dashed border-slate-700" />
-
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
-                    <div className="space-y-1 text-xs">
-                      <p className="text-amber-400 font-bold">
-                        Pickup: {confirmedTicket.selectedBoardingPoint}
-                      </p>
-                      <p className="text-white font-semibold">
-                        {confirmedTicket.travelDate} • {confirmedTicket.tourRoute?.departureTime}
-                      </p>
-                      <p className="text-emerald-400 font-bold">
-                        Fare: ₹{confirmedTicket.finalFare}
-                      </p>
-                    </div>
-                    <div className="p-2 bg-white text-slate-950 rounded-xl shrink-0">
-                      <QrCode size={36} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 mt-6">
-                    <PrintableTicket booking={confirmedTicket} />
-
-                    <button
-                      type="button"
-                      disabled={cancellingId === confirmedTicket.id}
-                      onClick={() =>
-                        handleCancelBooking(confirmedTicket.id, confirmedTicket.passengerPhone)
-                      }
-                      className="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
-                    >
-                      <Ban size={14} />
-                      <span>{cancellingId === confirmedTicket.id ? 'Cancelling...' : 'Cancel Anytime'}</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setConfirmedTicket(null)}
-                    className="mt-2.5 w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition"
-                  >
-                    Book Another Seat
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="checkout-form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="bg-white rounded-[2rem] border border-slate-200 p-6 shadow-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-amber-600">
-                      Step 03 · 60-Sec Checkout
-                    </span>
-                    {selectedSeat && (
-                      <span className="text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
-                        Selection {mins}:{secs}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-lg font-extrabold text-[#0B1F3A] mt-0.5">
-                    {selectedSeat ? `Locking Seat ${selectedSeat}` : 'Select a seat from Step 02'}
-                  </h3>
-
-                  <form onSubmit={handleConfirmBooking} className="mt-4 space-y-3.5">
-                    <div>
-                      <label className="text-xs font-bold text-slate-500 flex items-center gap-1 mb-1">
-                        <MapPin size={12} /> Boarding Stop
-                      </label>
-                      <select
-                        value={boardingPoint}
-                        onChange={(e) => setBoardingPoint(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white"
-                      >
-                        {selectedRoute?.boardingPoints?.map((bp, i) => (
-                          <option key={i} value={bp}>{bp}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold text-slate-500 flex items-center gap-1 mb-1">
-                        <Calendar size={12} /> Travel Date
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={travelDate}
-                        min={getLocalDate()}
-                        onChange={(e) => {
-                          setTravelDate(e.target.value);
-                          setSelectedSeat(null);
-                        }}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
-                      />
-                    </div>
-
-                    <input
-                      type="text"
-                      required
-                      placeholder="Passenger Full Name"
-                      value={passengerName}
-                      onChange={(e) => setPassengerName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
-                    />
-
-                    <input
-                      type="tel"
-                      required
-                      placeholder="Mobile Number (for E-Ticket & Cancel)"
-                      value={passengerPhone}
-                      onChange={(e) => setPassengerPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
-                    />
-
-                    <button
-                      type="submit"
-                      disabled={!selectedSeat || submitting || seatsLoading || Boolean(seatsError)}
-                      className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-400 text-slate-950 font-extrabold py-4 rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-md shadow-amber-200/60"
-                    >
-                      <span>
-                        {submitting
-                          ? 'Confirming Seat...'
-                          : selectedSeat
-                          ? `Confirm Seat ${selectedSeat} · ₹${finalFare}`
-                          : 'Pick a Seat to Continue'}
-                      </span>
-                      {selectedSeat && <ArrowRight size={16} />}
-                    </button>
-
-                    <p className="text-[11px] text-center text-slate-500 font-semibold flex items-center justify-center gap-1">
-                      <ShieldCheck size={13} className="text-emerald-600" /> Free reschedule • Cancel anytime
-                    </p>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* 3. DYNAMIC MY BOOKINGS LOOKUP & INSTANT CANCEL BAR */}
-        <div className="mt-14 bg-white rounded-[2rem] border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-amber-600">
-                <Ticket size={14} /> Manage & Cancel Anytime
-              </span>
-              <h3 className="text-xl font-extrabold text-[#0B1F3A] mt-0.5">
-                Find your booked tickets by mobile number
-              </h3>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                fetchBookingsByPhone(lookupPhone);
-              }}
-              className="flex items-center gap-2 w-full md:w-auto"
-            >
-              <div className="relative flex-1 md:w-64">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div>
+                <label className="text-xs font-bold text-slate-600 flex items-center gap-1 mb-1">
+                  <Calendar size={13} /> Travel Date
+                </label>
                 <input
-                  type="tel"
-                  placeholder="Enter mobile number"
-                  value={lookupPhone}
-                  onChange={(e) => setLookupPhone(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
+                  type="date"
+                  required
+                  min={getLocalDateString()}
+                  value={travelDate}
+                  onChange={(e) => setTravelDate(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
                 />
               </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 flex items-center gap-1 mb-1">
+                  <User size={13} /> Passenger Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  placeholder="Passenger Full Name"
+                  value={passengerName}
+                  onChange={(e) => setPassengerName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 flex items-center gap-1 mb-1">
+                  <Phone size={13} /> Mobile Number (for E-Ticket & Cancel)
+                </label>
+                <input
+                  type="tel"
+                  required
+                  minLength={10}
+                  maxLength={10}
+                  pattern="[6-9][0-9]{9}"
+                  title="Enter a valid 10-digit Indian mobile number"
+                  placeholder="10-digit Mobile Number"
+                  value={passengerPhone}
+                  onChange={(e) =>
+                    setPassengerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
               <button
                 type="submit"
-                className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl transition"
+                disabled={!selectedSeat || submitting || seatsLoading}
+                className="w-full bg-amber-400 hover:bg-amber-300 disabled:bg-slate-200 disabled:text-slate-400 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm transition shadow-xs"
               >
-                {lookupLoading ? 'Searching...' : 'Fetch Tickets'}
+                {submitting
+                  ? 'Opening Razorpay Checkout...'
+                  : selectedSeat
+                    ? `Proceed to Pay ₹${selectedTour?.farePerSeat ?? '--'} (Seat ${selectedSeat})`
+                    : 'Pick a Seat to Continue'}
               </button>
+
+              <p className="text-[11px] text-center text-slate-500 flex items-center justify-center gap-1 pt-1">
+                <ShieldCheck size={13} className="text-emerald-600" />
+                <span>Secured by Razorpay • Cancel anytime in My Tickets</span>
+              </p>
             </form>
           </div>
-
-          {myBookings.length > 0 && (
-            <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {myBookings.map((b) => {
-                const isCancelled = b.status === 'CANCELLED';
-                return (
-                  <div
-                    key={b.id}
-                    className={`p-5 rounded-2xl border flex flex-col justify-between ${
-                      isCancelled ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-[#F8F8F6] border-slate-200'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-extrabold">
-                        <span className="text-[#0B1F3A]">Seat {b.seatNumber}</span>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] ${
-                            isCancelled
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-emerald-100 text-emerald-800'
-                          }`}
-                        >
-                          {b.status || 'CONFIRMED'}
-                        </span>
-                      </div>
-                      <p className="text-sm font-extrabold text-[#0B1F3A] mt-2">
-                        {b.tourRoute?.tourTitle || 'Tourflo AC Coach'}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1">
-                        {b.selectedBoardingPoint} • {b.travelDate}
-                      </p>
-                    </div>
-
-                    {!isCancelled && (
-                      <button
-                        type="button"
-                        disabled={cancellingId === b.id}
-                        onClick={() => handleCancelBooking(b.id, b.passengerPhone)}
-                        className="mt-4 w-full py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-extrabold transition"
-                      >
-                        {cancellingId === b.id ? 'Cancelling...' : 'Cancel Ticket Now'}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
-      </section>
+      </div>
 
       <Footer />
     </div>
