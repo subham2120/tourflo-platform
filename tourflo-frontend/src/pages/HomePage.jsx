@@ -172,7 +172,7 @@ export default function HomePage() {
           tour={selectedTour}
           onClose={() => setSelectedTour(null)}
           onSuccess={(seat) => {
-            alert(`Seat ${seat} 60 second mein book ho gayi! "My Tickets" se kabhi bhi cancel kar sakte hain.`);
+            alert(`Seat ${seat} successfully booked. You can manage your ticket in the "My Tickets" section.`);
             searchTours(pickup);
           }}
         />

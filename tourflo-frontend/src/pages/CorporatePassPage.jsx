@@ -183,7 +183,7 @@ export default function CorporatePassPage() {
       });
       setSubmitted(true);
     } catch (err) {
-      alert('Request bhejne mein error aaya, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

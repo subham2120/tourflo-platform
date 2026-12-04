@@ -271,7 +271,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
   }, [cityTours, selectedArea, searchQuery, selectedDestination]);
 
   const handleBookingSuccess = async (seat) => {
-    alert(`Seat ${seat} successfully book ho gayi. Ticket ko My Tickets section se manage kar sakte hain.`);
+    alert(`Seat ${seat} successfully booked. You can manage your ticket in the "My Tickets" section.`);
     await loadRoutes();
   };
 

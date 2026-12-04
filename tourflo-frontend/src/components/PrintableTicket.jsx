@@ -83,7 +83,7 @@ export default function PrintableTicket({ booking }) {
 
   const downloadPdf = async () => {
     if (bookingId === 'NA') {
-      window.alert('Booking ID nahi mila. Ticket download nahi ho sakta.');
+      window.alert('B	Booking ID not found. Unable to download ticket PDF.');
       return;
     }
 
@@ -185,7 +185,7 @@ export default function PrintableTicket({ booking }) {
       doc.save(`Tourflo-Ticket-${ticketNumber}.pdf`);
     } catch (error) {
       console.error('Ticket PDF download failed:', error);
-      window.alert('Ticket PDF download nahi ho paaya. Please dobara try karein.');
+      window.alert('Unable to download ticket PDF. Please try again.');
     } finally {
       setDownloading(false);
     }

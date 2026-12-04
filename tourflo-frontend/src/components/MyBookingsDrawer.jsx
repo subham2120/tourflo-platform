@@ -29,7 +29,7 @@ export default function MyBookingsDrawer({ onClose, onTicketCancelled }) {
     } catch (requestError) {
       console.error('Ticket lookup failed:', requestError);
       setTickets([]);
-      setError(requestError.response?.data?.message || 'Tickets load nahi ho paaye. Dobara try karein.');
+      setError(requestError.response?.data?.message || 'Unable to fetch tickets. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -44,7 +44,7 @@ export default function MyBookingsDrawer({ onClose, onTicketCancelled }) {
       await fetchTickets();
       if (onTicketCancelled) onTicketCancelled();
     } catch (requestError) {
-      alert(requestError.response?.data?.message || 'Cancel karne mein error aaya.');
+      alert(requestError.response?.data?.message || 'Unable to cancel the ticket. Please try again.');
     } finally {
       setCancellingId(null);
     }

@@ -93,7 +93,7 @@ export default function CityfloServices({ activeTab, setActiveTab }) {
       setCustomerName('');
       setPhoneOrEmail('');
     } catch (err) {
-      alert('Request submit karne mein dikkat aayi, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

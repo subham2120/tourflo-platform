@@ -238,7 +238,7 @@ export default function RentalsPage() {
       });
       setSubmitted(true);
     } catch (err) {
-      alert('Request submit karne mein error aaya, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

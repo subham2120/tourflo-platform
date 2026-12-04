@@ -134,7 +134,7 @@ export default function AdsPage() {
       });
       setSubmitted(true);
     } catch (err) {
-      alert('Media kit request bhejne mein error aaya, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

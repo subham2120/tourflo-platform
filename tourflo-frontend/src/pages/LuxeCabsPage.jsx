@@ -175,7 +175,7 @@ export default function LuxeCabsPage() {
       });
       setBookingConfirmed(true);
     } catch (err) {
-      alert('Booking request bhejne mein error aaya, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 
@@ -191,7 +191,7 @@ export default function LuxeCabsPage() {
       });
       setReferralSent(true);
     } catch (err) {
-      alert('Referral submit karne mein error aaya.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

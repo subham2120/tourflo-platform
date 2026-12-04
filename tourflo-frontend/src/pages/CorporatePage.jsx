@@ -156,7 +156,7 @@ export default function CorporatePage() {
       });
       setSubmitted(true);
     } catch (err) {
-      alert('Inquiry submit karne mein error aaya, backend check karein.');
+      alert('Unable to submit request. Please try again later.');
     }
   };
 

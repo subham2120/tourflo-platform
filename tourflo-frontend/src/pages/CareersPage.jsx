@@ -175,7 +175,7 @@ export default function CareersPage() {
       });
       setShowSignInModal(false);
     } catch (err) {
-      alert('Sign in / profile save karne mein error aaya, backend check karein.');
+      alert('Sign in / profile submission failed. Please try again later.');
     }
   };
 
