@@ -23,14 +23,22 @@ export default function Navbar() {
   return (
     <div className="sticky top-3 z-50 px-3 sm:px-4">
       <nav className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md shadow-lg shadow-slate-200/60 border border-slate-100 rounded-full px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link
-          to="/routes"
-          onClick={closeMenu}
-          className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center shrink-0"
-        >
-          tour<span className="text-amber-500">flo</span>
-        </Link>
+       {/* Logo */}
+<Link
+  to="/"
+  onClick={closeMenu}
+  className="flex items-center gap-2.5 shrink-0"
+>
+  <img
+    src="/tourflo-logo.png"
+    alt="Tourflo Logo"
+    className="w-10 h-10 object-contain"
+  />
+
+  <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+    tour<span className="text-amber-500">flo</span>
+  </span>
+</Link>
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-semibold text-slate-600">

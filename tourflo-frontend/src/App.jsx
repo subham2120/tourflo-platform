@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import MyBookingsDrawer from './components/MyBookingsDrawer';
 import { AuthProvider, useAuth } from './context/AuthContext';
-
+import HomePage from './pages/HomePage';
 import AvailableRoutesPage from './pages/AvailableRoutesPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import RentalsPage from './pages/RentalsPage';
@@ -47,7 +47,7 @@ function AnimatedRoutes({ refreshTrigger, onBookingUpdated }) {
       >
         <Routes location={location}>
           {/* Default Homepage */}
-          <Route path="/" element={<Navigate to="/how-it-works" replace />} />
+          <Route path="/" element={<HomePage />} />
 
           <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/routes" element={<AvailableRoutesPage refreshTrigger={refreshTrigger} />} />
