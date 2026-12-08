@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Phone,
+  Bus,
   MessageCircle,
   ShieldCheck,
   Fuel,
@@ -13,9 +14,6 @@ import {
   MapPin,
   CheckCircle2,
   ChevronDown,
-  Sparkles,
-  Award,
-  Clock,
   Star,
 } from 'lucide-react';
 import apiClient from '../api/apiClient';
@@ -78,64 +76,7 @@ const EVENTS_SHOWCASE = [
   },
 ];
 
-const FLEET_LIST = [
-  {
-    id: 'hyryder',
-    name: 'Toyota Hyryder',
-    seats: '5',
-    badge: 'Hybrid Executive SUV',
-    desc: 'Our Toyota Hyryder offers hybrid efficiency, plush interiors with premium finishes, and advanced safety features to ensure a smooth and secure ride.',
-    specs: ['Self-charging Hybrid AC', 'Plush Leatherette Cabin', '3 Large Suitcases', 'Chauffeur Included'],
-  },
-  {
-    id: 'crysta',
-    name: 'Toyota Innova Crysta',
-    seats: '7',
-    badge: 'Captain Seat MPV',
-    desc: 'Built for effortless highway comfort with individual captain seats, rear roof AC vents, and generous boot space for family and VIP transfers.',
-    specs: ['7-Seater Captain Layout', 'Dual-Zone Climate Control', 'Highway Cruise Comfort', 'Chauffeur Included'],
-  },
-  {
-    id: 'byd',
-    name: 'BYD eMAX 7',
-    seats: '7',
-    badge: 'All-Electric Luxury MPV',
-    desc: 'Whisper-quiet electric mobility with panoramic glass roof, ventilated seats, and zero tailpipe emissions for executive city & airport runs.',
-    specs: ['100% Electric Luxury', 'Panoramic Roof', 'Ultra-Quiet Cabin', 'Chauffeur Included'],
-  },
-  {
-    id: 'tempo',
-    name: 'Force Tempo Travellers',
-    seats: '13–25',
-    badge: 'Group Outstation Favourite',
-    desc: 'High-roof pushback seating with individual AC vents and dedicated overhead & rear luggage compartments for treks, pilgrimages, and family groups.',
-    specs: ['High-Roof Walkable Aisle', 'Pushback Recliner Seats', 'Ample Luggage Carrier', 'Chauffeur Included'],
-  },
-  {
-    id: 'urbania',
-    name: 'Urbania buses',
-    seats: '15–17',
-    badge: 'Next-Gen Luxury Van',
-    desc: 'Monocoque suspension, panoramic sealed windows, individual USB ports, and whisper-quiet NVH levels for premium corporate & wedding guests.',
-    specs: ['Monocoque Car-Like Ride', 'Individual Reading Lamps', 'USB Ports at Every Seat', 'Chauffeur Included'],
-  },
-  {
-    id: 'bharatbenz',
-    name: 'Bharatbenz and Eicher buses',
-    seats: '30–40',
-    badge: 'Large Group Coach',
-    desc: 'Air-suspension coaches engineered for smooth intercity and intra-city group movement with wide reclining seats and PA audio system.',
-    specs: ['Air Suspension Comfort', '30–40 Reclining Seats', 'PA System & Mic', 'Chauffeur Included'],
-  },
-  {
-    id: 'volvo',
-    name: 'Volvo luxury buses',
-    seats: '45+',
-    badge: 'Flagship Multi-Axle Coach',
-    desc: 'Our flagship long-distance luxury coaches with Scandinavian air suspension, climate-controlled cabin, and undercarriage luggage bays.',
-    specs: ['Multi-Axle Air Suspension', '45+ Plush Recliners', 'Massive Undercarriage Boot', '2 Trained Captains'],
-  },
-];
+
 
 const REVIEWS = [
   {
@@ -213,10 +154,76 @@ export default function RentalsPage() {
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Fleet & FAQ Interactive State
-  const [activeFleet, setActiveFleet] = useState(FLEET_LIST[0]);
-  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  
+// Fleet & FAQ Interactive State
+const [fleetList, setFleetList] = useState([]);
+const [activeFleet, setActiveFleet] = useState(null);
+const [fleetLoading, setFleetLoading] = useState(true);
+const [fleetError, setFleetError] = useState('');
+const [openFaqIdx, setOpenFaqIdx] = useState(0);
+
+// Load fleet vehicles from backend
+useEffect(() => {
+  let cancelled = false;
+
+  const fetchFleet = async () => {
+    try {
+      setFleetLoading(true);
+      setFleetError('');
+
+      const response = await apiClient.get('/tours/rentals/fleet');
+
+      const vehicles = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray(response.data?.data)
+          ? response.data.data
+          : [];
+
+      // Convert backend fields into the existing UI structure
+      const formattedVehicles = vehicles.map((vehicle) => ({
+        id: vehicle.slug || vehicle.id,
+        name: vehicle.vehicleName,
+        seats: vehicle.passengerCapacity,
+        badge: vehicle.vehicleType || 'AC Vehicle',
+        desc: vehicle.description || '',
+        specs: Array.isArray(vehicle.features) ? vehicle.features : [],
+        imageUrl: vehicle.imageUrl || '',
+        startingPrice: vehicle.startingPrice ?? null,
+      }));
+
+      if (!cancelled) {
+        setFleetList(formattedVehicles);
+        setActiveFleet(formattedVehicles[0] || null);
+
+        if (formattedVehicles.length === 0) {
+          setFleetError('No fleet vehicles are currently available.');
+        }
+      }
+    } catch (error) {
+      console.error('Fleet loading error:', error);
+
+      if (!cancelled) {
+        setFleetError(
+          'Unable to load fleet vehicles. Please try again later.'
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setFleetLoading(false);
+      }
+    }
+  };
+
+  fetchFleet();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
 
   const scrollToFormWithPreset = (presetPurpose, presetTier) => {
     if (presetPurpose) setPurpose(presetPurpose);
@@ -228,17 +235,28 @@ export default function RentalsPage() {
 
   const handleFinalSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await apiClient.post('/tours/service-request', {
         serviceType: 'RENTALS',
         customerName: contactName,
         phoneOrEmail: contactPhone,
         city: pickupLocation || 'Multi-City',
+        tripScope: scope,
+        tripMode: tripMode,
+        pickupLocation: pickupLocation,
+        dropLocation: dropLocation,
+        travelDateTime: leaveDateTime,
+        passengerTier: passengerTier,
+        tripPurpose: purpose,
         details: `${scope} (${tripMode}) | ${pickupLocation} -> ${dropLocation} | Date: ${leaveDateTime} | Pax: ${passengerTier} | Purpose: ${purpose}`,
       });
+
       setSubmitted(true);
     } catch (err) {
       alert('Unable to submit request. Please try again later.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -312,14 +330,17 @@ export default function RentalsPage() {
             {submitted ? (
               <div className="text-center py-12 space-y-4">
                 <CheckCircle2 size={52} className="text-emerald-600 mx-auto" />
-                <h3 className="text-2xl font-extrabold text-[#0B1F3A]">Request Received!</h3>
+                <h3 className="text-2xl font-extrabold text-[#0B1F3A]">Enquiry Submitted</h3>
                 <p className="text-sm text-slate-600 max-w-sm mx-auto">
-                  Your <strong>{scope} ({passengerTier} pax)</strong> quote request has been sent to your WhatsApp & our Rentals Team. We will call you shortly.
+                  Your rental enquiry has been submitted successfully. Our team will contact you shortly.
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
                     setSubmitted(false);
                     setStep(1);
+                    setContactName('');
+                    setContactPhone('');
                   }}
                   className="bg-[#0B1F3A] text-white text-xs font-extrabold px-6 py-3 rounded-full"
                 >
@@ -501,9 +522,10 @@ export default function RentalsPage() {
 
                 <button
                   type="submit"
-                  className="w-full bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold py-4 rounded-2xl text-sm transition"
+                  disabled={submitting}
+                  className="w-full bg-[#0B1F3A] hover:bg-slate-800 disabled:opacity-60 text-white font-extrabold py-4 rounded-2xl text-sm transition"
                 >
-                  Get Instant Quote on WhatsApp
+                  {submitting ? 'Submitting Enquiry...' : 'Submit Rental Enquiry'}
                 </button>
               </form>
             )}
@@ -644,92 +666,160 @@ export default function RentalsPage() {
       </section>
 
       {/* 4. THE FLEET INTERACTIVE EXPLORER ("From 5 seats to a convoy.") */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="max-w-2xl mb-10">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-            The fleet
-          </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2 tracking-tight">
-            From 5 seats to a convoy.
-          </h2>
-          <p className="text-slate-600 mt-2 text-base">
-            Every vehicle is air-conditioned and comes with a driver.
-          </p>
-        </div>
+      
+{/* 4. THE FLEET INTERACTIVE EXPLORER */}
+<section className="max-w-7xl mx-auto px-6 py-20">
+  <div className="max-w-2xl mb-10">
+    <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+      The fleet
+    </span>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Left Vehicle Selector List */}
-          <div className="lg:col-span-5 space-y-2.5">
-            {FLEET_LIST.map((vehicle) => {
-              const isSelected = activeFleet.id === vehicle.id;
-              return (
-                <button
-                  key={vehicle.id}
-                  onClick={() => setActiveFleet(vehicle)}
-                  className={`w-full text-left px-5 py-4 rounded-2xl border transition flex items-center justify-between ${
-                    isSelected
-                      ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-lg'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400'
-                  }`}
-                >
-                  <span className="font-extrabold text-sm">{vehicle.name}</span>
-                  <span
-                    className={`text-xs font-bold px-3 py-1 rounded-full ${
-                      isSelected ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {vehicle.seats} seats
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+    <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2 tracking-tight">
+      From 5 seats to a convoy.
+    </h2>
 
-          {/* Right Selected Vehicle Showcase Card */}
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeFleet.id}
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.2 }}
-                className="bg-white rounded-[2rem] border border-slate-200 p-8 md:p-10 shadow-sm"
+    <p className="text-slate-600 mt-2 text-base">
+      Every vehicle is air-conditioned and comes with a driver.
+    </p>
+  </div>
+
+  {fleetLoading ? (
+    <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
+      <p className="text-sm font-bold text-slate-500">
+        Loading available vehicles...
+      </p>
+    </div>
+  ) : fleetList.length === 0 ? (
+    <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
+      <p className="text-sm font-bold text-slate-600">
+        {fleetError || 'No vehicles available right now.'}
+      </p>
+    </div>
+  ) : (
+    <div className="grid lg:grid-cols-12 gap-8 items-start">
+
+      {/* Left Vehicle Selector List */}
+      <div className="lg:col-span-5 space-y-2.5">
+        {fleetList.map((vehicle) => {
+          const isSelected = activeFleet?.id === vehicle.id;
+
+          return (
+            <button
+              key={vehicle.id}
+              type="button"
+              onClick={() => setActiveFleet(vehicle)}
+              className={`w-full text-left px-5 py-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
+                isSelected
+                  ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-lg'
+                  : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400'
+              }`}
+            >
+              <span className="font-extrabold text-sm">
+                {vehicle.name}
+              </span>
+
+              <span
+                className={`text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap ${
+                  isSelected
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full">
-                    {activeFleet.badge}
+                {vehicle.seats} seats
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Right Selected Vehicle Showcase Card */}
+      <div className="lg:col-span-7">
+        {activeFleet && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeFleet.id}
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.2 }}
+              className="bg-white rounded-[2rem] border border-slate-200 p-8 md:p-10 shadow-sm"
+            >
+
+{/* Selected Vehicle Image */}
+<div className="w-full h-56 md:h-72 mb-7 overflow-hidden rounded-2xl bg-slate-100">
+  {activeFleet.imageUrl ? (
+    <img
+      src={activeFleet.imageUrl}
+      alt={activeFleet.name}
+      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+      onError={(e) => {
+        e.currentTarget.style.display = "none";
+      }}
+    />
+  ) : (
+    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+      <Bus size={42} />
+      <span className="text-sm mt-3">Vehicle image not available</span>
+    </div>
+  )}
+</div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full">
+                  {activeFleet.badge}
+                </span>
+
+                <div className="text-right">
+                  <span className="text-4xl font-black text-[#0B1F3A]">
+                    {activeFleet.seats}
                   </span>
-                  <div className="text-right">
-                    <span className="text-4xl font-black text-[#0B1F3A]">{activeFleet.seats}</span>
-                    <span className="text-xs font-bold text-slate-400 block">seats</span>
-                  </div>
+                  <span className="text-xs font-bold text-slate-400 block">
+                    seats
+                  </span>
                 </div>
+              </div>
 
-                <h3 className="text-3xl font-extrabold text-[#0B1F3A] mt-4">{activeFleet.name}</h3>
-                <p className="text-slate-600 mt-3 leading-relaxed text-base">{activeFleet.desc}</p>
+              <h3 className="text-3xl font-extrabold text-[#0B1F3A] mt-4">
+                {activeFleet.name}
+              </h3>
 
+              <p className="text-slate-600 mt-3 leading-relaxed text-base">
+                {activeFleet.desc}
+              </p>
+
+              {activeFleet.specs.length > 0 && (
                 <div className="grid sm:grid-cols-2 gap-3 mt-6 pt-6 border-t border-slate-100">
-                  {activeFleet.specs.map((sp) => (
-                    <div key={sp} className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                      <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                      <span>{sp}</span>
+                  {activeFleet.specs.map((spec) => (
+                    <div
+                      key={spec}
+                      className="flex items-center gap-2 text-xs font-bold text-slate-700"
+                    >
+                      <CheckCircle2
+                        size={15}
+                        className="text-emerald-600 shrink-0"
+                      />
+                      <span>{spec}</span>
                     </div>
                   ))}
                 </div>
+              )}
 
-                <button
-                  onClick={() => scrollToFormWithPreset()}
-                  className="mt-8 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition"
-                >
-                  <span>Get a quote</span>
-                  <ArrowRight size={16} />
-                </button>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-      </section>
+              <button
+                type="button"
+                onClick={() => scrollToFormWithPreset()}
+                className="mt-8 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition"
+              >
+                <span>Get a quote</span>
+                <ArrowRight size={16} />
+              </button>
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </div>
+    </div>
+  )}
+</section>
+
 
       {/* 5. WHY CHOOSE TOURFLO + HOW IT WORKS (01 - 04) */}
       <section className="bg-white border-y border-slate-200/80 py-20 px-6">
@@ -806,8 +896,8 @@ export default function RentalsPage() {
                 },
                 {
                   step: '02',
-                  title: 'Check it on WhatsApp',
-                  desc: 'Your request arrives on WhatsApp straight away. Change any detail right there.',
+                  title: 'Instant confirmation',
+                  desc: 'Your enquiry is logged immediately with our dispatch desk. Need edits? Call or WhatsApp anytime.',
                 },
                 {
                   step: '03',

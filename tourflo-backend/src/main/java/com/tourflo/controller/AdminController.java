@@ -188,6 +188,71 @@ public class AdminController {
         return ResponseEntity.ok(serviceRepo.save(request));
     }
 
+
+    // ================= RENTAL ENQUIRY MANAGEMENT =================
+
+    private static final Set<String> RENTAL_STATUSES = Set.of(
+            "SUBMITTED",
+            "CONTACTED",
+            "QUOTE_SENT",
+            "CONFIRMED",
+            "CLOSED",
+            "REJECTED"
+    );
+
+    @GetMapping("/rentals/enquiries")
+    public ResponseEntity<?> getRentalEnquiries() {
+        return ResponseEntity.ok(
+                serviceRepo.findByServiceTypeIgnoreCaseOrderByCreatedAtDesc(
+                        "RENTALS"
+                )
+        );
+    }
+
+    @PutMapping("/rentals/enquiries/{id}")
+    @Transactional
+    public ResponseEntity<?> updateRentalEnquiry(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> payload
+    ) {
+        ServiceRequest request = serviceRepo.findById(id).orElse(null);
+
+        if (request == null ||
+                !"RENTALS".equalsIgnoreCase(request.getServiceType())) {
+            return ResponseEntity.notFound().build();
+        }
+
+        String status = String.valueOf(
+                payload.getOrDefault("status", request.getStatus())
+        ).trim().toUpperCase();
+
+        if (!RENTAL_STATUSES.contains(status)) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Invalid rental enquiry status.")
+            );
+        }
+
+        String notes = payload.containsKey("adminNotes")
+                ? String.valueOf(payload.get("adminNotes"))
+                : request.getAdminNotes();
+
+        if (notes == null || "null".equals(notes)) {
+            notes = "";
+        }
+
+        if (notes.length() > 4000) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Admin notes cannot exceed 4000 characters.")
+            );
+        }
+
+        request.setStatus(status);
+        request.setAdminNotes(notes);
+
+        return ResponseEntity.ok(serviceRepo.save(request));
+    }
+
+
     private List<String> cleanList(List<String> items) {
         if (items == null) return new ArrayList<>();
         return items.stream()

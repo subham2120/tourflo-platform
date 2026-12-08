@@ -326,10 +326,46 @@ public class TourCoachController {
         return ResponseEntity.ok(Map.of("message", "Legacy demo ticket cancelled and seat released."));
     }
 
+
     @PostMapping("/service-request")
-    public ResponseEntity<ServiceRequest> createServiceRequest(@RequestBody ServiceRequest req) {
-        return ResponseEntity.ok(serviceRepo.save(req));
+    public ResponseEntity<?> createServiceRequest(
+            @RequestBody ServiceRequest req
+    ) {
+        if (req == null ||
+                req.getServiceType() == null ||
+                req.getServiceType().isBlank()) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Service type is required.")
+            );
+        }
+
+        // Create a fresh entity so customers cannot set admin status/notes.
+        ServiceRequest request = new ServiceRequest();
+
+        request.setServiceType(req.getServiceType().trim().toUpperCase());
+        request.setCustomerName(req.getCustomerName());
+        request.setPhoneOrEmail(req.getPhoneOrEmail());
+        request.setCity(req.getCity());
+        request.setDetails(req.getDetails());
+
+        if ("RENTALS".equalsIgnoreCase(request.getServiceType())) {
+            request.setTripScope(req.getTripScope());
+            request.setTripMode(req.getTripMode());
+            request.setPickupLocation(req.getPickupLocation());
+            request.setDropLocation(req.getDropLocation());
+            request.setTravelDateTime(req.getTravelDateTime());
+            request.setPassengerTier(req.getPassengerTier());
+            request.setTripPurpose(req.getTripPurpose());
+        }
+
+        request.setStatus("SUBMITTED");
+        request.setAdminNotes(null);
+        request.setCreatedAt(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(serviceRepo.save(request));
     }
+
 
     private static String value(Map<String, Object> payload, String key) {
         Object value = payload.get(key);
