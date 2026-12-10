@@ -76,8 +76,6 @@ const EVENTS_SHOWCASE = [
   },
 ];
 
-
-
 const REVIEWS = [
   {
     quote: 'A class apart',
@@ -143,87 +141,81 @@ export default function RentalsPage() {
   const formRef = useRef(null);
 
   // Booking Form State
-  const [scope, setScope] = useState('Outstation'); // 'Outstation' | 'Local'
-  const [tripMode, setTripMode] = useState('Return'); // 'One way' | 'Return'
+  const [scope, setScope] = useState('Outstation');
+  const [tripMode, setTripMode] = useState('Return');
   const [pickupLocation, setPickupLocation] = useState('');
   const [dropLocation, setDropLocation] = useState('');
   const [leaveDateTime, setLeaveDateTime] = useState('');
   const [passengerTier, setPassengerTier] = useState('21–40');
   const [purpose, setPurpose] = useState('Corporate');
-  const [step, setStep] = useState(1); // Step 1: Trip details | Step 2: Contact info
+  const [step, setStep] = useState(1);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Fleet & FAQ Interactive State
-  
-// Fleet & FAQ Interactive State
-const [fleetList, setFleetList] = useState([]);
-const [activeFleet, setActiveFleet] = useState(null);
-const [fleetLoading, setFleetLoading] = useState(true);
-const [fleetError, setFleetError] = useState('');
-const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [fleetList, setFleetList] = useState([]);
+  const [activeFleet, setActiveFleet] = useState(null);
+  const [fleetLoading, setFleetLoading] = useState(true);
+  const [fleetError, setFleetError] = useState('');
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
-// Load fleet vehicles from backend
-useEffect(() => {
-  let cancelled = false;
+  // Load fleet vehicles from backend
+  useEffect(() => {
+    let cancelled = false;
 
-  const fetchFleet = async () => {
-    try {
-      setFleetLoading(true);
-      setFleetError('');
+    const fetchFleet = async () => {
+      try {
+        setFleetLoading(true);
+        setFleetError('');
 
-      const response = await apiClient.get('/tours/rentals/fleet');
+        const response = await apiClient.get('/tours/rentals/fleet');
 
-      const vehicles = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.data)
-          ? response.data.data
-          : [];
+        const vehicles = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.data)
+            ? response.data.data
+            : [];
 
-      // Convert backend fields into the existing UI structure
-      const formattedVehicles = vehicles.map((vehicle) => ({
-        id: vehicle.slug || vehicle.id,
-        name: vehicle.vehicleName,
-        seats: vehicle.passengerCapacity,
-        badge: vehicle.vehicleType || 'AC Vehicle',
-        desc: vehicle.description || '',
-        specs: Array.isArray(vehicle.features) ? vehicle.features : [],
-        imageUrl: vehicle.imageUrl || '',
-        startingPrice: vehicle.startingPrice ?? null,
-      }));
+        const formattedVehicles = vehicles.map((vehicle) => ({
+          id: vehicle.slug || vehicle.id,
+          name: vehicle.vehicleName,
+          seats: vehicle.passengerCapacity,
+          badge: vehicle.vehicleType || 'AC Vehicle',
+          desc: vehicle.description || '',
+          specs: Array.isArray(vehicle.features) ? vehicle.features : [],
+          imageUrl: vehicle.imageUrl || '',
+          startingPrice: vehicle.startingPrice ?? null,
+        }));
 
-      if (!cancelled) {
-        setFleetList(formattedVehicles);
-        setActiveFleet(formattedVehicles[0] || null);
+        if (!cancelled) {
+          setFleetList(formattedVehicles);
+          setActiveFleet(formattedVehicles[0] || null);
 
-        if (formattedVehicles.length === 0) {
-          setFleetError('No fleet vehicles are currently available.');
+          if (formattedVehicles.length === 0) {
+            setFleetError('No fleet vehicles are currently available.');
+          }
+        }
+      } catch (error) {
+        console.error('Fleet loading error:', error);
+
+        if (!cancelled) {
+          setFleetError('Unable to load fleet vehicles. Please try again later.');
+        }
+      } finally {
+        if (!cancelled) {
+          setFleetLoading(false);
         }
       }
-    } catch (error) {
-      console.error('Fleet loading error:', error);
+    };
 
-      if (!cancelled) {
-        setFleetError(
-          'Unable to load fleet vehicles. Please try again later.'
-        );
-      }
-    } finally {
-      if (!cancelled) {
-        setFleetLoading(false);
-      }
-    }
-  };
+    fetchFleet();
 
-  fetchFleet();
-
-  return () => {
-    cancelled = true;
-  };
-}, []);
-
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const scrollToFormWithPreset = (presetPurpose, presetTier) => {
     if (presetPurpose) setPurpose(presetPurpose);
@@ -261,55 +253,55 @@ useEffect(() => {
   };
 
   return (
-    <div className="bg-[#F7F7F5] text-[#0B1F3A]">
-      {/* 1. HERO + STATS + INTERACTIVE RENTAL CALCULATOR */}
-      <section ref={formRef} className="bg-white border-b border-slate-200/80 pt-12 pb-20">
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-start">
+    <div className="bg-[#F8FAFC] text-[#0B1F3A]">
+      {/* 1. TIGHT HERO + COMPACT RENTAL CALCULATOR (Navy & Amber Theme) */}
+      <section ref={formRef} className="bg-gradient-to-b from-amber-50/60 via-white to-[#F8FAFC] border-b border-slate-200/80 pt-5 pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-start">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-6 space-y-6 pt-2">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-amber-700 bg-amber-100/80 px-3.5 py-1.5 rounded-full">
+          <div className="lg:col-span-6 space-y-4">
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
               Tourflo Rentals
             </span>
 
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0B1F3A] leading-[1.06]">
-              Rent a bus, <br />
-              <span className="underline decoration-amber-400 decoration-8 underline-offset-4">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#0B1F3A] leading-[1.08]">
+              Rent a bus,{' '}
+              <span className="underline decoration-amber-400 decoration-4 underline-offset-4">
                 driver included.
               </span>
             </h1>
 
-            <p className="text-slate-600 text-lg leading-relaxed max-w-xl">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg">
               AC buses, tempo travellers and premium cabs for corporate events, team outings, weddings and more. One partner for all your ground transport.
             </p>
 
             {/* 4 Key Metrics Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
               {[
                 { val: '9,000+', lbl: 'Trips completed' },
                 { val: '250+', lbl: 'Corporate clients' },
                 { val: '1,900+', lbl: 'Vehicles' },
                 { val: '11 yrs', lbl: 'In mobility' },
               ].map((stat) => (
-                <div key={stat.lbl} className="bg-[#F7F7F5] p-4 rounded-2xl border border-slate-200/70">
-                  <p className="text-2xl font-black text-[#0B1F3A]">{stat.val}</p>
-                  <p className="text-xs font-semibold text-slate-500 mt-0.5">{stat.lbl}</p>
+                <div key={stat.lbl} className="bg-white p-3 rounded-xl border border-slate-200/80 shadow-sm">
+                  <p className="text-lg sm:text-xl font-black text-[#0B1F3A]">{stat.val}</p>
+                  <p className="text-[11px] font-semibold text-slate-500">{stat.lbl}</p>
                 </div>
               ))}
             </div>
 
-            {/* Direct Call & WhatsApp Bar */}
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-sm font-bold">
-              <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full">
-                ✓ Driver and fuel included
+            {/* Trust Badges & Contact Row */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
+                ✓ Driver &amp; fuel included
               </span>
-              <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full">
+              <span className="text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200/70 px-2.5 py-1 rounded-full">
                 ✓ GST invoice
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-extrabold">
-              <a href="tel:02048556149" className="inline-flex items-center gap-2 text-[#0B1F3A] hover:text-amber-600">
-                <Phone size={16} className="text-amber-500" />
+            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-extrabold">
+              <a href="tel:02048556149" className="inline-flex items-center gap-1.5 text-[#0B1F3A] hover:text-amber-600 transition">
+                <Phone size={15} className="text-amber-500" />
                 <span>020-48556149</span>
               </a>
               <span className="text-slate-300">|</span>
@@ -317,21 +309,21 @@ useEffect(() => {
                 href="https://wa.me/912048556149"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800"
+                className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 transition"
               >
-                <MessageCircle size={16} />
+                <MessageCircle size={15} />
                 <span>WhatsApp</span>
               </a>
             </div>
           </div>
 
-          {/* Right Interactive Trip Configurator Card */}
-          <div className="lg:col-span-6 bg-white rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-200/60 p-6 sm:p-8">
+          {/* Right Compact Trip Configurator Card */}
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 shadow-lg shadow-slate-200/50 p-5">
             {submitted ? (
-              <div className="text-center py-12 space-y-4">
-                <CheckCircle2 size={52} className="text-emerald-600 mx-auto" />
-                <h3 className="text-2xl font-extrabold text-[#0B1F3A]">Enquiry Submitted</h3>
-                <p className="text-sm text-slate-600 max-w-sm mx-auto">
+              <div className="text-center py-8 space-y-3">
+                <CheckCircle2 size={44} className="text-emerald-600 mx-auto" />
+                <h3 className="text-xl font-extrabold text-[#0B1F3A]">Enquiry Submitted</h3>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
                   Your rental enquiry has been submitted successfully. Our team will contact you shortly.
                 </p>
                 <button
@@ -342,26 +334,26 @@ useEffect(() => {
                     setContactName('');
                     setContactPhone('');
                   }}
-                  className="bg-[#0B1F3A] text-white text-xs font-extrabold px-6 py-3 rounded-full"
+                  className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition"
                 >
                   Plan Another Trip
                 </button>
               </div>
             ) : step === 1 ? (
-              <div className="space-y-5">
+              <div className="space-y-3.5">
                 {/* Outstation vs Local + One Way vs Return */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div className="inline-flex bg-[#F7F7F5] p-1 rounded-xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="inline-flex bg-[#F8FAFC] p-1 rounded-xl border border-slate-200/70">
                     {[
-                      { id: 'Outstation', sub: 'Out of the city' },
-                      { id: 'Local', sub: 'Within the city' },
+                      { id: 'Outstation', sub: 'Out of city' },
+                      { id: 'Local', sub: 'Within city' },
                     ].map((t) => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => setScope(t.id)}
-                        className={`px-4 py-2 rounded-lg text-left transition ${
-                          scope === t.id ? 'bg-[#0B1F3A] text-white shadow-sm' : 'text-slate-600'
+                        className={`px-3 py-1.5 rounded-lg text-left transition ${
+                          scope === t.id ? 'bg-[#0B1F3A] text-white shadow-sm' : 'text-slate-600 hover:text-[#0B1F3A]'
                         }`}
                       >
                         <span className="block text-xs font-extrabold">{t.id}</span>
@@ -370,14 +362,14 @@ useEffect(() => {
                     ))}
                   </div>
 
-                  <div className="inline-flex bg-[#F7F7F5] p-1 rounded-xl text-xs font-bold">
+                  <div className="inline-flex bg-[#F8FAFC] p-1 rounded-xl border border-slate-200/70 text-xs font-bold">
                     {['One way', 'Return'].map((m) => (
                       <button
                         key={m}
                         type="button"
                         onClick={() => setTripMode(m)}
-                        className={`px-3.5 py-2 rounded-lg transition ${
-                          tripMode === m ? 'bg-amber-400 text-slate-950 font-extrabold' : 'text-slate-600'
+                        className={`px-3 py-1.5 rounded-lg transition ${
+                          tripMode === m ? 'bg-amber-400 text-[#0B1F3A] font-extrabold' : 'text-slate-600 hover:text-[#0B1F3A]'
                         }`}
                       >
                         {m}
@@ -386,50 +378,50 @@ useEffect(() => {
                   </div>
                 </div>
 
-                {/* Pickup, Drop & Leave Date/Time */}
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="bg-[#F7F7F5] px-4 py-3 rounded-xl border border-slate-200/70">
+                {/* Pickup, Drop & Date */}
+                <div className="grid sm:grid-cols-2 gap-2.5">
+                  <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/80">
                     <label className="text-[10px] font-extrabold uppercase text-slate-400 flex items-center gap-1">
-                      <MapPin size={11} /> Pick-up City / Area
+                      <MapPin size={10} className="text-amber-500" /> Pick-up City / Area
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. Mumbai, Kolkata"
                       value={pickupLocation}
                       onChange={(e) => setPickupLocation(e.target.value)}
-                      className="w-full mt-1 bg-transparent text-sm font-bold focus:outline-none"
+                      className="w-full mt-0.5 bg-transparent text-xs sm:text-sm font-bold text-[#0B1F3A] focus:outline-none"
                     />
                   </div>
-                  <div className="bg-[#F7F7F5] px-4 py-3 rounded-xl border border-slate-200/70">
+                  <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/80">
                     <label className="text-[10px] font-extrabold uppercase text-slate-400 flex items-center gap-1">
-                      <MapPin size={11} /> Drop Destination
+                      <MapPin size={10} className="text-[#0B1F3A]" /> Drop Destination
                     </label>
                     <input
                       type="text"
                       placeholder={scope === 'Local' ? 'Within City Tour' : 'e.g. Lonavala, Shirdi, Digha'}
                       value={dropLocation}
                       onChange={(e) => setDropLocation(e.target.value)}
-                      className="w-full mt-1 bg-transparent text-sm font-bold focus:outline-none"
+                      className="w-full mt-0.5 bg-transparent text-xs sm:text-sm font-bold text-[#0B1F3A] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="bg-[#F7F7F5] px-4 py-3 rounded-xl border border-slate-200/70">
+                <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/80">
                   <label className="text-[10px] font-extrabold uppercase text-slate-400 flex items-center gap-1">
-                    <Calendar size={11} /> Leave · Date and time
+                    <Calendar size={10} className="text-amber-500" /> Leave · Date and time
                   </label>
                   <input
                     type="datetime-local"
                     value={leaveDateTime}
                     onChange={(e) => setLeaveDateTime(e.target.value)}
-                    className="w-full mt-1 bg-transparent text-sm font-bold focus:outline-none"
+                    className="w-full mt-0.5 bg-transparent text-xs sm:text-sm font-bold text-[#0B1F3A] focus:outline-none"
                   />
                 </div>
 
                 {/* Passengers Grid */}
                 <div>
-                  <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-2">
-                    <Users size={14} className="text-amber-500" /> Passengers
+                  <label className="text-xs font-extrabold text-[#0B1F3A] flex items-center gap-1.5 mb-1.5">
+                    <Users size={13} className="text-amber-500" /> Passengers
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {PASSENGER_TIERS.map((tier) => {
@@ -439,23 +431,23 @@ useEffect(() => {
                           key={tier.range}
                           type="button"
                           onClick={() => setPassengerTier(tier.range)}
-                          className={`p-2.5 rounded-xl border text-left transition ${
+                          className={`px-2.5 py-2 rounded-xl border text-left transition ${
                             active
-                              ? 'border-amber-400 bg-amber-50/70 ring-1 ring-amber-400'
+                              ? 'border-amber-400 bg-amber-50/80 ring-1 ring-amber-400'
                               : 'border-slate-200 hover:border-slate-300'
                           }`}
                         >
-                          <span className="block text-sm font-black text-[#0B1F3A]">{tier.range}</span>
-                          <span className="block text-[11px] font-semibold text-slate-500">{tier.label}</span>
+                          <span className="block text-xs sm:text-sm font-black text-[#0B1F3A]">{tier.range}</span>
+                          <span className="block text-[10px] font-semibold text-slate-500">{tier.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Purpose of Trip (Optional) */}
+                {/* Purpose of Trip */}
                 <div>
-                  <label className="text-xs font-extrabold text-slate-700 block mb-2">
+                  <label className="text-xs font-extrabold text-[#0B1F3A] block mb-1.5">
                     Purpose of trip <span className="text-slate-400 font-medium">(optional)</span>
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -464,10 +456,10 @@ useEffect(() => {
                         key={p}
                         type="button"
                         onClick={() => setPurpose(p)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
                           purpose === p
-                            ? 'bg-[#0B1F3A] text-white'
-                            : 'bg-[#F7F7F5] text-slate-600 hover:bg-slate-200'
+                            ? 'bg-[#0B1F3A] text-amber-400'
+                            : 'bg-[#F8FAFC] text-slate-600 border border-slate-200/70 hover:bg-amber-50'
                         }`}
                       >
                         {p}
@@ -479,17 +471,17 @@ useEffect(() => {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-4 rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-md shadow-amber-200/50"
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md shadow-amber-400/20"
                 >
                   <span>Continue</span>
-                  <ArrowRight size={17} />
+                  <ArrowRight size={16} />
                 </button>
               </div>
             ) : (
               /* Step 2: Confirm Contact Details */
-              <form onSubmit={handleFinalSubmit} className="space-y-4">
-                <div className="flex items-center justify-between border-b pb-3">
-                  <h3 className="text-lg font-extrabold">Where should we send your quote?</h3>
+              <form onSubmit={handleFinalSubmit} className="space-y-3.5">
+                <div className="flex items-center justify-between border-b pb-2.5">
+                  <h3 className="text-base font-extrabold text-[#0B1F3A]">Where should we send your quote?</h3>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
@@ -499,7 +491,7 @@ useEffect(() => {
                   </button>
                 </div>
 
-                <div className="bg-amber-50/70 border border-amber-200 p-3.5 rounded-xl text-xs font-semibold text-slate-700">
+                <div className="bg-amber-50/80 border border-amber-200/80 p-3 rounded-xl text-xs font-semibold text-[#0B1F3A]">
                   <strong>{scope}</strong> ({tripMode}) • <strong>{passengerTier}</strong> passengers • {purpose}
                 </div>
 
@@ -509,7 +501,7 @@ useEffect(() => {
                   placeholder="Your Full Name"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  className="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-semibold"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm font-semibold focus:outline-none focus:border-amber-400"
                 />
                 <input
                   type="tel"
@@ -517,13 +509,13 @@ useEffect(() => {
                   placeholder="WhatsApp / Mobile Number"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  className="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-sm font-semibold"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm font-semibold focus:outline-none focus:border-amber-400"
                 />
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0B1F3A] hover:bg-slate-800 disabled:opacity-60 text-white font-extrabold py-4 rounded-2xl text-sm transition"
+                  className="w-full bg-[#0B1F3A] hover:bg-slate-800 disabled:opacity-60 text-white font-extrabold py-3.5 rounded-xl text-sm transition"
                 >
                   {submitting ? 'Submitting Enquiry...' : 'Submit Rental Enquiry'}
                 </button>
@@ -533,389 +525,372 @@ useEffect(() => {
         </div>
 
         {/* 4 Inclusion Trust Strip */}
-        <div className="max-w-7xl mx-auto px-6 mt-16 pt-12 border-t border-slate-200/80 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-8 border-t border-slate-200/80 grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
             {
               icon: Fuel,
-              title: 'Driver and fuel included',
-              desc: 'A professional, trained driver and the fuel come with every trip.',
+              title: 'Driver & fuel included',
+              desc: 'Trained professional driver and fuel come with every trip.',
             },
             {
               icon: Receipt,
               title: 'Basic tolls included',
-              desc: 'Paid parking and extra tolls are on top. 5% GST is added if you need a GST invoice.',
+              desc: 'Extra tolls/parking on top. 5% GST added for GST invoices.',
             },
             {
               icon: ShieldCheck,
               title: 'Pre-trip audited buses',
-              desc: 'Every vehicle is checked and cleaned before it leaves.',
+              desc: 'Every vehicle is checked and sanitised before departure.',
             },
             {
               icon: Headphones,
               title: 'Dedicated trip manager',
-              desc: 'One person to call from pick-up to drop.',
+              desc: 'Single point of contact from pick-up to drop.',
             },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="bg-[#F7F7F5] p-6 rounded-2xl border border-slate-200/60">
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0B1F3A] mb-4">
-                  <Icon size={20} />
+              <div key={item.title} className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon size={17} />
                 </div>
-                <h3 className="font-extrabold text-base text-[#0B1F3A]">{item.title}</h3>
-                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
+                <div>
+                  <h3 className="font-extrabold text-sm text-[#0B1F3A]">{item.title}</h3>
+                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{item.desc}</p>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* 2. OCCASIONS SECTION ("One ride. Many reasons.") */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="max-w-2xl mb-12">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-            Occasions
-          </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2 tracking-tight">
-            One ride. Many reasons.
-          </h2>
-          <p className="text-slate-600 mt-3 text-base">
-            From a 7-seater for the family to a fleet of coaches for the whole company, tell us the occasion and we'll suggest the right vehicles.
+      {/* 2. OCCASIONS SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
+              Occasions
+            </span>
+            <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
+              One ride. Many reasons.
+            </h2>
+          </div>
+          <p className="text-slate-600 text-xs sm:text-sm max-w-md">
+            From a 7-seater for family to a convoy of coaches for the whole company—pick your occasion.
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {OCCASIONS.map((occ) => (
             <motion.div
               key={occ.title}
-              whileHover={{ y: -4 }}
-              className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between"
+              whileHover={{ y: -3 }}
+              className="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-amber-400 shadow-sm flex flex-col justify-between transition"
             >
               <div>
-                <h3 className="text-xl font-extrabold text-[#0B1F3A]">{occ.title}</h3>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">{occ.desc}</p>
+                <h3 className="text-base font-extrabold text-[#0B1F3A]">{occ.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{occ.desc}</p>
               </div>
 
               <button
                 onClick={() => scrollToFormWithPreset(occ.purposeTag)}
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-amber-600 hover:text-amber-700"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-600 hover:text-amber-700"
               >
                 <span>Get a quote</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={13} />
               </button>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* 3. EVENTS SHOWCASE SECTION ("Moving the crowd at big events.") */}
-      <section className="bg-[#0B1F3A] text-white py-20 px-6">
+      {/* 3. EVENTS SHOWCASE SECTION */}
+      <section className="bg-[#0B1F3A] text-white py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400">
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">
                 Events
               </span>
-              <h2 className="text-3xl md:text-5xl font-extrabold mt-2 tracking-tight">
+              <h2 className="text-2xl md:text-3xl font-black mt-0.5">
                 Moving the crowd at big events.
               </h2>
-              <p className="text-slate-300 mt-3 text-base">
-                Festivals, leagues and conferences: we move the audience, the crew and the guests of honour, with one trip manager running the day with your team.
+              <p className="text-slate-300 mt-1.5 text-xs sm:text-sm">
+                Festivals, leagues and conferences: we move the audience, crew and VIP guests with one dedicated trip manager.
               </p>
             </div>
 
             <button
               onClick={() => scrollToFormWithPreset('Event', '50+')}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm self-start transition"
+              className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm self-start transition"
             >
               Plan your event
             </button>
           </div>
 
           {/* 3 Flagship Case Studies */}
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-4">
             {EVENTS_SHOWCASE.map((ev) => (
-              <div key={ev.name} className="bg-white/5 border border-white/10 rounded-3xl p-7">
-                <span className="text-[11px] font-bold text-amber-400 uppercase">{ev.meta}</span>
-                <h3 className="text-xl font-extrabold mt-2">{ev.name}</h3>
-                <p className="text-sm text-slate-300 mt-3 leading-relaxed">{ev.desc}</p>
+              <div key={ev.name} className="bg-white/[0.04] border border-white/10 rounded-2xl p-5">
+                <span className="text-[10px] font-bold text-amber-400 uppercase">{ev.meta}</span>
+                <h3 className="text-lg font-extrabold mt-1">{ev.name}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">{ev.desc}</p>
               </div>
             ))}
           </div>
 
           {/* 4 Event Capabilities Strip */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-white/10 text-xs">
-            <div className="bg-white/5 p-4 rounded-2xl">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/10 text-xs">
+            <div className="bg-white/[0.04] border border-white/10 p-3.5 rounded-xl">
               <p className="font-extrabold text-amber-400">Audience shuttles</p>
-              <p className="text-slate-300 mt-1">AC buses of 30 seats and up between parking, stations and the venue.</p>
+              <p className="text-slate-300 mt-0.5">30+ seater AC buses between stations and venue.</p>
             </div>
-            <div className="bg-white/5 p-4 rounded-2xl">
+            <div className="bg-white/[0.04] border border-white/10 p-3.5 rounded-xl">
               <p className="font-extrabold text-amber-400">Crew transport</p>
-              <p className="text-slate-300 mt-1">Tempo Travellers and Force Urbania for production and backstage teams.</p>
+              <p className="text-slate-300 mt-0.5">Tempo Travellers &amp; Urbania for backstage teams.</p>
             </div>
-            <div className="bg-white/5 p-4 rounded-2xl">
-              <p className="font-extrabold text-amber-400">Artist and VIP cars</p>
-              <p className="text-slate-300 mt-1">Innova Crysta and BYD eMAX 7, with a chauffeur.</p>
+            <div className="bg-white/[0.04] border border-white/10 p-3.5 rounded-xl">
+              <p className="font-extrabold text-amber-400">Artist &amp; VIP cars</p>
+              <p className="text-slate-300 mt-0.5">Innova Crysta &amp; BYD eMAX 7 with chauffeur.</p>
             </div>
-            <div className="bg-white/5 p-4 rounded-2xl">
+            <div className="bg-white/[0.04] border border-white/10 p-3.5 rounded-xl">
               <p className="font-extrabold text-amber-400">Your brand on the bus</p>
-              <p className="text-slate-300 mt-1">Full-body wraps in your event's design.</p>
+              <p className="text-slate-300 mt-0.5">Full-body wraps in your event’s design.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. THE FLEET INTERACTIVE EXPLORER ("From 5 seats to a convoy.") */}
-      
-{/* 4. THE FLEET INTERACTIVE EXPLORER */}
-<section className="max-w-7xl mx-auto px-6 py-20">
-  <div className="max-w-2xl mb-10">
-    <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-      The fleet
-    </span>
+      {/* 4. THE FLEET INTERACTIVE EXPLORER */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="mb-6">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
+            The fleet
+          </span>
+          <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
+            From 5 seats to a convoy.
+          </h2>
+          <p className="text-slate-600 mt-1 text-xs sm:text-sm">
+            Every vehicle is air-conditioned and comes with a driver.
+          </p>
+        </div>
 
-    <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2 tracking-tight">
-      From 5 seats to a convoy.
-    </h2>
-
-    <p className="text-slate-600 mt-2 text-base">
-      Every vehicle is air-conditioned and comes with a driver.
-    </p>
-  </div>
-
-  {fleetLoading ? (
-    <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
-      <p className="text-sm font-bold text-slate-500">
-        Loading available vehicles...
-      </p>
-    </div>
-  ) : fleetList.length === 0 ? (
-    <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
-      <p className="text-sm font-bold text-slate-600">
-        {fleetError || 'No vehicles available right now.'}
-      </p>
-    </div>
-  ) : (
-    <div className="grid lg:grid-cols-12 gap-8 items-start">
-
-      {/* Left Vehicle Selector List */}
-      <div className="lg:col-span-5 space-y-2.5">
-        {fleetList.map((vehicle) => {
-          const isSelected = activeFleet?.id === vehicle.id;
-
-          return (
-            <button
-              key={vehicle.id}
-              type="button"
-              onClick={() => setActiveFleet(vehicle)}
-              className={`w-full text-left px-5 py-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                isSelected
-                  ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-lg'
-                  : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400'
-              }`}
-            >
-              <span className="font-extrabold text-sm">
-                {vehicle.name}
-              </span>
-
-              <span
-                className={`text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {vehicle.seats} seats
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Right Selected Vehicle Showcase Card */}
-      <div className="lg:col-span-7">
-        {activeFleet && (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeFleet.id}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.2 }}
-              className="bg-white rounded-[2rem] border border-slate-200 p-8 md:p-10 shadow-sm"
-            >
-
-{/* Selected Vehicle Image */}
-<div className="w-full h-56 md:h-72 mb-7 overflow-hidden rounded-2xl bg-slate-100">
-  {activeFleet.imageUrl ? (
-    <img
-      src={activeFleet.imageUrl}
-      alt={activeFleet.name}
-      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-      onError={(e) => {
-        e.currentTarget.style.display = "none";
-      }}
-    />
-  ) : (
-    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
-      <Bus size={42} />
-      <span className="text-sm mt-3">Vehicle image not available</span>
-    </div>
-  )}
-</div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full">
-                  {activeFleet.badge}
-                </span>
-
-                <div className="text-right">
-                  <span className="text-4xl font-black text-[#0B1F3A]">
-                    {activeFleet.seats}
-                  </span>
-                  <span className="text-xs font-bold text-slate-400 block">
-                    seats
-                  </span>
-                </div>
-              </div>
-
-              <h3 className="text-3xl font-extrabold text-[#0B1F3A] mt-4">
-                {activeFleet.name}
-              </h3>
-
-              <p className="text-slate-600 mt-3 leading-relaxed text-base">
-                {activeFleet.desc}
-              </p>
-
-              {activeFleet.specs.length > 0 && (
-                <div className="grid sm:grid-cols-2 gap-3 mt-6 pt-6 border-t border-slate-100">
-                  {activeFleet.specs.map((spec) => (
-                    <div
-                      key={spec}
-                      className="flex items-center gap-2 text-xs font-bold text-slate-700"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="text-emerald-600 shrink-0"
-                      />
-                      <span>{spec}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => scrollToFormWithPreset()}
-                className="mt-8 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition"
-              >
-                <span>Get a quote</span>
-                <ArrowRight size={16} />
-              </button>
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </div>
-    </div>
-  )}
-</section>
-
-
-      {/* 5. WHY CHOOSE TOURFLO + HOW IT WORKS (01 - 04) */}
-      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Why Choose Tourflo */}
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-              Why Tourflo
-            </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2">
-              Why choose Tourflo?
-            </h2>
-            <p className="text-slate-600 mt-3">
-              The standards behind Tourflo's office commute, running since 2015, applied to your group's trip.
+        {fleetLoading ? (
+          <div className="bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <p className="text-sm font-bold text-slate-500">Loading available vehicles...</p>
+          </div>
+        ) : fleetList.length === 0 ? (
+          <div className="bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <p className="text-sm font-bold text-slate-600">
+              {fleetError || 'No vehicles available right now.'}
             </p>
           </div>
+        ) : (
+          <div className="grid lg:grid-cols-12 gap-6 items-start">
+            {/* Left Vehicle Selector List */}
+            <div className="lg:col-span-5 space-y-1.5">
+              {fleetList.map((vehicle) => {
+                const isSelected = activeFleet?.id === vehicle.id;
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-20 border-b border-slate-200">
+                return (
+                  <button
+                    key={vehicle.id}
+                    type="button"
+                    onClick={() => setActiveFleet(vehicle)}
+                    className={`w-full text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-md'
+                        : 'bg-white text-[#0B1F3A] border-slate-200 hover:border-amber-400'
+                    }`}
+                  >
+                    <span className="font-extrabold text-xs sm:text-sm">{vehicle.name}</span>
+
+                    <span
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${
+                        isSelected ? 'bg-amber-400 text-[#0B1F3A]' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {vehicle.seats} seats
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Selected Vehicle Showcase Card */}
+            <div className="lg:col-span-7">
+              {activeFleet && (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeFleet.id}
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2 }}
+                    className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm"
+                  >
+                    {/* Selected Vehicle Image */}
+                    <div className="w-full h-48 sm:h-52 mb-4 overflow-hidden rounded-xl bg-slate-100">
+                      {activeFleet.imageUrl ? (
+                        <img
+                          src={activeFleet.imageUrl}
+                          alt={activeFleet.name}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                          <Bus size={36} />
+                          <span className="text-xs mt-2">Vehicle image not available</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">
+                          {activeFleet.badge}
+                        </span>
+                        <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] mt-2">
+                          {activeFleet.name}
+                        </h3>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-2xl sm:text-3xl font-black text-[#0B1F3A]">
+                          {activeFleet.seats}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-400 block">seats</span>
+                      </div>
+                    </div>
+
+                    <p className="text-slate-600 mt-2 leading-relaxed text-xs sm:text-sm">
+                      {activeFleet.desc}
+                    </p>
+
+                    {activeFleet.specs.length > 0 && (
+                      <div className="grid sm:grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
+                        {activeFleet.specs.map((spec) => (
+                          <div
+                            key={spec}
+                            className="flex items-center gap-2 text-xs font-bold text-slate-700"
+                          >
+                            <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                            <span>{spec}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => scrollToFormWithPreset()}
+                      className="mt-5 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
+                    >
+                      <span>Get a quote</span>
+                      <ArrowRight size={15} />
+                    </button>
+                  </motion.div>
+                </AnimatePresence>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 5. WHY CHOOSE TOURFLO + HOW IT WORKS */}
+      <section className="bg-white border-y border-slate-200/80 py-10 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-6">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
+              Why Tourflo
+            </span>
+            <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
+              Why choose Tourflo?
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-8 border-b border-slate-200">
             {[
               {
                 num: '01',
                 title: 'Clean, sanitised buses',
-                desc: 'Our fleet undergoes a thorough cleaning & disinfection process before every trip to ensure the highest standards of hygiene.',
+                desc: 'Thorough cleaning & disinfection before every trip for top hygiene.',
               },
               {
                 num: '02',
                 title: 'Safe, experienced drivers',
-                desc: 'Our verified drivers are trained in the highest safety driving standards, and have years of experience making local and outstation trips.',
+                desc: 'Verified drivers trained in defensive driving for local & outstation trips.',
               },
               {
                 num: '03',
                 title: 'High reliability',
-                desc: 'Our buses are comfortable, well-maintained and always on time so that your trip is hassle-free.',
+                desc: 'Well-maintained AC coaches that arrive on time, every time.',
               },
               {
                 num: '04',
                 title: 'Dedicated support',
-                desc: 'From the time you book your trip till your return, your Tourflo trip manager will be a call away to assist you.',
+                desc: 'Your Tourflo trip manager stays a call away from start to return.',
               },
             ].map((w) => (
-              <div key={w.num} className="bg-[#F7F7F5] p-6 rounded-3xl">
+              <div key={w.num} className="bg-[#F8FAFC] border border-slate-200/70 p-4 rounded-2xl">
                 <span className="text-xs font-black text-amber-600">{w.num}</span>
-                <h3 className="text-lg font-extrabold text-[#0B1F3A] mt-2">{w.title}</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">{w.desc}</p>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#0B1F3A] mt-1">{w.title}</h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{w.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* How It Works: From request to road */}
-          <div className="pt-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          {/* How It Works */}
+          <div className="pt-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+                <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
                   How it works
                 </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2">
+                <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
                   From request to road.
                 </h2>
               </div>
               <button
                 onClick={() => scrollToFormWithPreset()}
-                className="bg-[#0B1F3A] text-white text-xs font-extrabold px-6 py-3.5 rounded-xl self-start"
+                className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl self-start transition"
               >
                 Plan your trip
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
                   step: '01',
                   title: 'Tell us about your trip',
-                  desc: 'Pick-up, drop, date and group size, on the form above.',
+                  desc: 'Pick-up, drop, date and group size on the form above.',
                 },
                 {
                   step: '02',
                   title: 'Instant confirmation',
-                  desc: 'Your enquiry is logged immediately with our dispatch desk. Need edits? Call or WhatsApp anytime.',
+                  desc: 'Logged immediately with dispatch. Need edits? Call or WhatsApp.',
                 },
                 {
                   step: '03',
-                  title: 'Hear from our rentals team',
-                  desc: 'They call with the vehicles that fit your group and the fare, and confirm the booking.',
+                  title: 'Hear from rentals team',
+                  desc: 'We call with matching vehicles, exact fare, and confirm booking.',
                 },
                 {
                   step: '04',
-                  title: 'Travel with a trip manager',
-                  desc: 'One person to call from pick-up to drop.',
+                  title: 'Travel with trip manager',
+                  desc: 'One dedicated person to call from pick-up to drop.',
                 },
               ].map((s) => (
-                <div key={s.step} className="border border-slate-200 rounded-3xl p-6">
-                  <span className="inline-block bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full">
+                <div key={s.step} className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-4">
+                  <span className="inline-block bg-amber-400 text-[#0B1F3A] text-[10px] font-black px-2.5 py-0.5 rounded-full">
                     {s.step}
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#0B1F3A] mt-4">{s.title}</h3>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">{s.desc}</p>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#0B1F3A] mt-2.5">{s.title}</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">{s.desc}</p>
                 </div>
               ))}
             </div>
@@ -923,30 +898,30 @@ useEffect(() => {
         </div>
       </section>
 
-      {/* 6. REVIEWS ("In their words.") + TEAMS THAT TRAVEL WITH US */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
-        <div className="mb-12">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+      {/* 6. REVIEWS + BRANDS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="mb-6">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
             Reviews
           </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2">
+          <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
             In their words.
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-4">
           {REVIEWS.map((r) => (
-            <div key={r.author} className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <div key={r.author} className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <div>
-                <div className="flex gap-1 text-amber-400 mb-3">
+                <div className="flex gap-1 text-amber-400 mb-2">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={15} className="fill-amber-400" />
+                    <Star key={i} size={13} className="fill-amber-400" />
                   ))}
                 </div>
-                <h3 className="text-lg font-extrabold text-[#0B1F3A]">“{r.quote}”</h3>
-                <p className="text-sm text-slate-600 mt-3 leading-relaxed">{r.body}</p>
+                <h3 className="text-base font-extrabold text-[#0B1F3A]">“{r.quote}”</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">{r.body}</p>
               </div>
-              <p className="text-xs font-extrabold text-[#0B1F3A] mt-6 pt-4 border-t border-slate-100">
+              <p className="text-xs font-extrabold text-[#0B1F3A] mt-4 pt-3 border-t border-slate-100">
                 — {r.author}
               </p>
             </div>
@@ -954,13 +929,13 @@ useEffect(() => {
         </div>
 
         {/* Teams that travel with us */}
-        <div className="mt-16 pt-12 border-t border-slate-200 text-center">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-6">
+        <div className="mt-8 pt-6 border-t border-slate-200/80 text-center">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 mb-4">
             Teams that travel with us
           </p>
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-8 text-sm font-black text-slate-400">
+          <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4 text-xs font-black text-slate-500">
             {['TATA CONSULTANCY', 'DELOITTE', 'INFOSYS', 'KPMG', 'RELIANCE', 'HDFC BANK'].map((brand) => (
-              <span key={brand} className="px-5 py-2.5 bg-white rounded-xl border border-slate-200/70">
+              <span key={brand} className="px-4 py-2 bg-white rounded-xl border border-slate-200/80">
                 {brand}
               </span>
             ))}
@@ -969,15 +944,15 @@ useEffect(() => {
       </section>
 
       {/* 7. FAQS ACCORDION SECTION */}
-      <section className="max-w-4xl mx-auto px-6 pb-20">
-        <div className="text-center mb-10">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="text-center mb-6">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
             FAQs
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] mt-2">
+          <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
             Questions, answered.
           </h2>
-          <p className="text-sm text-slate-600 mt-2">
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
             Something else? Call us on{' '}
             <a href="tel:02048556149" className="font-extrabold text-[#0B1F3A] underline">
               020 4855 6149
@@ -986,26 +961,26 @@ useEffect(() => {
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {FAQS.map((item, idx) => {
             const isOpen = openFaqIdx === idx;
             return (
               <div
                 key={item.q}
-                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden"
+                className="bg-white rounded-xl border border-slate-200/90 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm md:text-base text-[#0B1F3A]"
+                  className="w-full px-4 py-3 text-left flex items-center justify-between gap-4 font-extrabold text-xs sm:text-sm text-[#0B1F3A]"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    size={18}
+                    size={16}
                     className={`shrink-0 transition-transform ${isOpen ? 'rotate-180 text-amber-500' : 'text-slate-400'}`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  <div className="px-4 pb-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
                     {item.a}
                   </div>
                 )}
@@ -1015,26 +990,26 @@ useEffect(() => {
         </div>
       </section>
 
-      {/* 8. BOTTOM CTA BANNER ("Your next journey starts here.") */}
-      <section className="max-w-7xl mx-auto px-6 pb-20">
-        <div className="bg-[#0B1F3A] text-white rounded-[2.5rem] p-10 md:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      {/* 8. BOTTOM CTA BANNER */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="bg-[#0B1F3A] text-white rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="max-w-xl">
-            <h2 className="text-3xl md:text-5xl font-extrabold">
+            <h2 className="text-2xl md:text-3xl font-black">
               Your next journey starts here.
             </h2>
-            <p className="text-slate-300 mt-3 text-base">
+            <p className="text-slate-300 mt-1.5 text-xs sm:text-sm">
               Tell us where and when. Our rentals team will call you with the right vehicle and fare.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
             <button
               onClick={() => scrollToFormWithPreset()}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-4 rounded-2xl text-sm transition"
+              className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-6 py-3 rounded-xl text-xs sm:text-sm transition"
             >
               Plan your trip
             </button>
-            <div className="text-xs space-y-1">
+            <div className="text-xs space-y-0.5">
               <a href="tel:02048556149" className="block font-extrabold text-white hover:text-amber-400">
                 Call 020 4855 6149
               </a>

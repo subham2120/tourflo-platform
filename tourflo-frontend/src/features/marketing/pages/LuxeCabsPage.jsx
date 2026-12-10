@@ -2,9 +2,6 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  Plane,
-  Clock,
-  MapPin,
   Sparkles,
   Snowflake,
   ShieldCheck,
@@ -19,152 +16,175 @@ import {
   HelpCircle,
   CheckCircle2,
   X,
+  MapPin,
+  Calendar,
+  Plane,
+  Clock,
+  Car,
 } from 'lucide-react';
 import apiClient from '../../../api/apiClient';
+import Footer from '../../../components/layout/Footer';
 
 const BYD_VIEWS = [
   {
     id: 'view1',
-    label: 'byd view 1',
-    title: 'BYD eMAX 7 • Exterior Aero Profile',
-    caption: 'Whisper-quiet all-electric luxury MPV with signature Dragon Face LED headlamps.',
-    specs: 'All-Electric • 530 km Range • Zero Emissions',
+    label: 'Exterior',
+    title: 'BYD eMAX 7 • Whisper-Quiet Electric MPV',
+    caption: 'Zero engine vibration, signature Dragon Face LEDs, and executive road presence for airport & CXO runs.',
+    specs: '100% Electric · 530 km Range · Zero Emissions',
     image: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'view2',
-    label: 'byd view 2',
-    title: 'First-Class Captain Seats',
-    caption: 'Plush ventilated leatherette captain chairs with extra legroom for airport & corporate runs.',
-    specs: '6/7 Seater Captain Layout • Dual-Zone AC',
+    label: 'Captain Seats',
+    title: 'First-Class Ventilated Captain Chairs',
+    caption: 'Plush leatherette captain seats with generous legroom, armrests, and individual climate control.',
+    specs: '6/7 Seater Captain Layout · Dual-Zone AC',
     image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'view3',
-    label: 'byd view 3',
-    title: 'Panoramic Sky Roof & Ambient Cabin',
-    caption: 'Full-length panoramic glass roof with acoustic laminated glass for a calm, noise-free ride.',
-    specs: 'Acoustic Glass • Ambient Lighting',
+    label: 'Sky Roof',
+    title: 'Panoramic Glass Roof & Acoustic Cabin',
+    caption: 'Double-glazed acoustic glass blocks city traffic noise while the panoramic roof opens up the sky.',
+    specs: 'Acoustic Glass · Ambient Cabin Lighting',
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'view4',
-    label: 'byd view 4',
-    title: 'Executive Rear Console & Fast USB-C',
-    caption: 'Dedicated rear AC vents, 60W fast charging ports, chilled bottled water & paper towels.',
-    specs: '60W Fast Charging • Chilled Water',
+    label: 'Rear Console',
+    title: '60W Fast USB-C & Refreshment Kit',
+    caption: 'Dedicated rear AC vents, high-speed laptop/phone charging, chilled bottled water & tissues.',
+    specs: '60W Fast Charging · Chilled Water',
     image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80',
   },
   {
     id: 'view5',
-    label: 'byd view 5',
-    title: 'Generous Airport Luggage Bay',
-    caption: 'Fits up to 4 large check-in suitcases effortlessly without compromising passenger comfort.',
-    specs: '4 Large Suitcases • Power Tailgate',
+    label: 'Luggage Bay',
+    title: '4-Suitcase Airport Luggage Capacity',
+    caption: 'Fits up to 4 large check-in bags effortlessly with a hands-free electric tailgate.',
+    specs: '4 Large Suitcases · Power Tailgate',
     image: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1200&q=80',
   },
 ];
 
 const INCLUDED_ITEMS = [
-  { icon: Armchair, label: 'Premium seats' },
+  { icon: Armchair, label: 'Captain Seats' },
   { icon: Snowflake, label: 'Chilled AC' },
-  { icon: Sparkles, label: 'Deep cleaned' },
-  { icon: ShieldCheck, label: 'Paper towels' },
-  { icon: Droplets, label: 'Bottled water' },
-  { icon: BatteryCharging, label: 'USB charging' },
+  { icon: Sparkles, label: 'Sanitised Cabin' },
+  { icon: ShieldCheck, label: 'Verified Chauffeur' },
+  { icon: Droplets, label: 'Bottled Water' },
+  { icon: BatteryCharging, label: '60W USB-C' },
 ];
 
 const WHY_LUXE = [
   {
-    title: 'Zero cancellations',
-    desc: '100% guaranteed, every single time',
+    num: '01',
+    title: 'Zero Driver Cancellations',
+    desc: 'Once reserved, your chauffeur and BYD eMAX 7 are 100% locked—even during peak rain or 4 AM flights.',
   },
   {
-    title: 'Unlimited kms at ₹500/hr',
-    desc: 'No surge pricing, no hidden costs',
+    num: '02',
+    title: '₹500/hr Unlimited Kms',
+    desc: 'Transparent hourly packages with zero surge multipliers and zero hidden night charges.',
   },
   {
-    title: '24/7 ride availability',
-    desc: 'Early flights to late-night events',
+    num: '03',
+    title: '15-Min Early Arrival SLA',
+    desc: 'Uniformed, background-verified chauffeurs report 15 minutes ahead of pickup with live GPS tracking.',
   },
   {
-    title: 'Free cancellation',
-    desc: 'Up to 2 hours before pickup',
+    num: '04',
+    title: 'Free Cancellation',
+    desc: 'Plans changed? Cancel or reschedule free of charge up to 2 hours before pickup.',
   },
 ];
 
 const USE_CASES = [
   {
-    title: 'Airport transfers',
-    desc: 'Stress-free airport rides',
+    title: 'Airport Transfers',
+    tag: 'Flight-Tracked',
+    price: 'Reserve @ ₹300',
+    desc: 'Seamless T1/T2 terminal pickups & drops with 4-bag luggage space.',
     category: 'Airport Transfers',
+    icon: Plane,
   },
   {
-    title: 'Outstation trips',
-    desc: 'Weekend plans made easy',
-    category: 'Outstation Trips',
-  },
-  {
-    title: 'Special events',
-    desc: 'Arrive in style, always',
-    category: 'Special Events',
-  },
-  {
-    title: 'Hourly rentals',
-    desc: 'Your car, by the hour',
+    title: 'Hourly Rentals',
+    tag: 'Unlimited Kms',
+    price: '₹500 / hour',
+    desc: 'Keep your chauffeur-driven EV waiting across back-to-back city meetings.',
     category: 'Hourly Rentals',
+    icon: Clock,
+  },
+  {
+    title: 'Outstation Trips',
+    tag: 'Weekend Luxury',
+    price: 'Zero Surge',
+    desc: 'Lonavala, Pune, Shirdi, Digha & intercity getaways in first-class comfort.',
+    category: 'Outstation Trips',
+    icon: MapPin,
+  },
+  {
+    title: 'VIP & Special Events',
+    tag: 'Chauffeur Protocol',
+    price: 'Custom Fleet',
+    desc: 'Arrive in style at weddings, galas, and executive conferences.',
+    category: 'Special Events',
+    icon: Car,
   },
 ];
 
 const RIDER_REVIEWS = [
   {
     name: 'Ananya Deshmukh',
-    role: 'VP Product • Mumbai',
+    role: 'VP Product · Mumbai',
     quote: 'Booked a 4:30 AM T2 airport transfer—the BYD eMAX 7 arrived 15 minutes early, spotless cabin, zero surge, and only ₹300 upfront!',
   },
   {
     name: 'Rohan Malhotra',
-    role: 'Consultant • Bengaluru',
+    role: 'Consultant · Hyderabad',
     quote: 'Used the ₹500/hr unlimited km package for back-to-back client meetings. Having a uniformed chauffeur waiting all day felt effortless.',
   },
   {
     name: 'Siddharth Sen',
-    role: 'Founder • Kolkata',
+    role: 'Founder · Kolkata',
     quote: 'Zero driver cancellations even during heavy monsoon rains. Tourflo LUXE has completely replaced regular app cabs for my family.',
   },
 ];
 
 export default function LuxeCabsPage() {
-  const bookingSectionRef = useRef(null);
-  const [activeSubNav, setActiveSubNav] = useState('Airport Transfers');
+  const bookingRef = useRef(null);
   const [activeView, setActiveView] = useState(BYD_VIEWS[0]);
 
-  // Booking Modal / Inline Drawer State
-  const [showBookingModal, setShowBookingModal] = useState(false);
-  const [showReferralModal, setShowReferralModal] = useState(false);
-
+  // Inline Instant Booking State
   const [tripCategory, setTripCategory] = useState('Airport Transfers');
   const [city, setCity] = useState('Mumbai');
   const [pickupPoint, setPickupPoint] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [passengerName, setPassengerName] = useState('');
   const [passengerPhone, setPassengerPhone] = useState('');
+  const [bookingStep, setBookingStep] = useState(1);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  // Referral Form State
+  // Corporate Referral Modal State
+  const [showReferralModal, setShowReferralModal] = useState(false);
   const [refCompany, setRefCompany] = useState('');
   const [refHrContact, setRefHrContact] = useState('');
   const [refYourPhone, setRefYourPhone] = useState('');
   const [referralSent, setReferralSent] = useState(false);
 
-  const openBookingWithCategory = (cat) => {
+  const selectCategoryAndScroll = (cat) => {
     setTripCategory(cat);
     setBookingConfirmed(false);
-    setShowBookingModal(true);
+    setBookingStep(1);
+    bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const handleCabBooking = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await apiClient.post('/tours/service-request', {
         serviceType: 'LUXE_CAB',
@@ -176,6 +196,8 @@ export default function LuxeCabsPage() {
       setBookingConfirmed(true);
     } catch (err) {
       alert('Unable to submit request. Please try again later.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -196,29 +218,26 @@ export default function LuxeCabsPage() {
   };
 
   return (
-    <div className="bg-[#FAF9F6] text-[#0B1F3A]">
-      {/* 1. LUXE SUB-HEADER BAR (Tourflo LUXE | Airport Transfers | Hourly Rentals | Outstation Trips | Login) */}
-      <div className="bg-slate-950 text-white border-b border-white/10 mt-4">
-        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between text-xs font-bold">
+    <div className="bg-[#F8FAFC] text-[#0B1F3A] overflow-x-hidden">
+      {/* 1. LUXE SUB-HEADER BAR */}
+      <div className="bg-[#0B1F3A] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between text-xs font-bold">
           <div className="flex items-center gap-2">
-            <span className="text-base font-extrabold tracking-tight">
+            <span className="text-sm font-extrabold tracking-tight">
               tour<span className="text-amber-400">flo</span>
             </span>
-            <span className="bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded text-[10px] tracking-widest uppercase">
+            <span className="bg-amber-400 text-[#0B1F3A] px-2 py-0.5 rounded text-[10px] font-black tracking-widest uppercase">
               LUXE
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-7 text-slate-300">
-            {['Airport Transfers', 'Hourly Rentals', 'Outstation Trips'].map((tab) => (
+          <div className="hidden md:flex items-center gap-6 text-slate-300">
+            {['Airport Transfers', 'Hourly Rentals', 'Outstation Trips', 'Special Events'].map((tab) => (
               <button
                 key={tab}
-                onClick={() => {
-                  setActiveSubNav(tab);
-                  openBookingWithCategory(tab);
-                }}
+                onClick={() => selectCategoryAndScroll(tab)}
                 className={`hover:text-amber-400 transition ${
-                  activeSubNav === tab ? 'text-amber-400' : ''
+                  tripCategory === tab ? 'text-amber-400' : ''
                 }`}
               >
                 {tab}
@@ -226,84 +245,244 @@ export default function LuxeCabsPage() {
             ))}
           </div>
 
-          <button
-            onClick={() => openBookingWithCategory('Airport Transfers')}
-            className="bg-white/10 hover:bg-white/20 text-white px-4 py-1.5 rounded-full transition"
+          <a
+            href="tel:02048556149"
+            className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-300 px-3.5 py-1 rounded-full transition"
           >
-            Login
-          </button>
+            <Phone size={12} />
+            <span>24/7 Concierge</span>
+          </a>
         </div>
       </div>
 
-      {/* 2. HERO SECTION ("Book your first ride for just ₹300") */}
-      <section ref={bookingSectionRef} className="bg-slate-950 text-white pt-16 pb-24 px-6 relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-[32rem] h-[32rem] bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+      {/* 2. SPLIT LUXURY HERO + LIVE INLINE CAB RESERVATION CARD */}
+      <section ref={bookingRef} className="bg-[#0B1F3A] text-white pt-7 pb-12 px-4 sm:px-6 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10">
+          {/* Left Executive Pitch */}
+          <div className="lg:col-span-6 space-y-4">
+            <div className="inline-flex items-center gap-1.5 bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-extrabold px-3.5 py-1 rounded-full">
+              <Sparkles size={13} className="text-amber-400" />
+              <span>All-Electric BYD eMAX 7 · Chauffeur-Driven</span>
+            </div>
 
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-1.5 bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold px-4 py-1.5 rounded-full mb-6"
-          >
-            <Sparkles size={14} /> Tourflo LUXE • Chauffeur-Driven EV & Luxury Fleet
-          </motion.span>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]">
+              First-class electric rides.{' '}
+              <span className="text-amber-400 block sm:inline">Lock yours for ₹300.</span>
+            </h1>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08]"
-          >
-            Book your first ride <br />
-            for just <span className="text-amber-400">₹300</span>
-          </motion.h1>
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg">
+              Whisper-quiet BYD eMAX 7 luxury MPVs with uniformed chauffeurs for airport transfers, hourly city runs, and outstation getaways. Pay the balance after your trip.
+            </p>
 
-          <p className="text-slate-300 text-base sm:text-xl max-w-xl mx-auto mt-5 font-medium">
-            New to Luxe? Reserve now, settle the rest after your trip.
-          </p>
+            {/* 4 Key Proof Pills */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+              {[
+                { val: '100%', lbl: 'On-Time SLA' },
+                { val: '4.8★', lbl: 'Rider Rating' },
+                { val: '₹500/hr', lbl: 'Unlimited Kms' },
+                { val: 'Zero', lbl: 'Cancellations' },
+              ].map((stat) => (
+                <div key={stat.lbl} className="bg-white/5 border border-white/10 p-3 rounded-xl">
+                  <p className="text-base sm:text-lg font-black text-amber-400">{stat.val}</p>
+                  <p className="text-[11px] text-slate-300 font-medium">{stat.lbl}</p>
+                </div>
+              ))}
+            </div>
 
-          <div className="mt-9">
-            <button
-              onClick={() => openBookingWithCategory(activeSubNav)}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-9 py-4 rounded-2xl text-base shadow-xl shadow-amber-400/20 transition-transform hover:scale-105"
-            >
-              Book Your Cab Now
-            </button>
+            <div className="pt-1 flex flex-wrap items-center gap-4 text-xs font-bold text-slate-300">
+              <span>✓ Free cancellation up to 2 hrs prior</span>
+              <span>✓ Instant GST Invoice</span>
+            </div>
           </div>
 
-          {/* 4 Hero Guarantee Badges */}
-          <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm font-bold text-slate-200">
-            <span>✓ 100% On-Time</span>
-            <span>✓ 4.8★ Rating</span>
-            <span>✓ 20,000+ Rides</span>
-            <span>✓ Free cancellation</span>
+          {/* Right Instant Inline Reservation Card */}
+          <div className="lg:col-span-6 bg-white text-[#0B1F3A] rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200">
+            {bookingConfirmed ? (
+              <div className="text-center py-8 space-y-3">
+                <CheckCircle2 size={46} className="text-emerald-600 mx-auto" />
+                <h3 className="text-xl font-black">LUXE Cab Reserved!</h3>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
+                  Your <strong>{tripCategory}</strong> in <strong>{city}</strong> is locked for ₹300. Chauffeur &amp; BYD eMAX 7 details have been sent to <strong>{passengerPhone}</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingConfirmed(false);
+                    setBookingStep(1);
+                  }}
+                  className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition"
+                >
+                  Book Another LUXE Ride
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">
+                      New Rider Privilege
+                    </span>
+                    <h2 className="text-base sm:text-lg font-black text-[#0B1F3A]">
+                      Reserve Chauffeur-Driven LUXE
+                    </h2>
+                  </div>
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-black px-3 py-1 rounded-full">
+                    ₹300 Lock
+                  </span>
+                </div>
+
+                {/* Ride Type Selector Pills */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {['Airport Transfers', 'Hourly Rentals', 'Outstation Trips', 'Special Events'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setTripCategory(cat)}
+                      className={`px-2.5 py-2 rounded-xl text-[11px] font-extrabold border text-center transition ${
+                        tripCategory === cat
+                          ? 'bg-[#0B1F3A] text-amber-400 border-[#0B1F3A]'
+                          : 'bg-[#F8FAFC] text-slate-700 border-slate-200 hover:border-amber-400'
+                      }`}
+                    >
+                      {cat.replace(' Transfers', '').replace(' Rentals', '').replace(' Trips', '')}
+                    </button>
+                  ))}
+                </div>
+
+                {bookingStep === 1 ? (
+                  <div className="space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-2.5">
+                      <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/90">
+                        <label className="text-[10px] font-extrabold uppercase text-slate-400 block">
+                          City
+                        </label>
+                        <select
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          className="w-full mt-0.5 bg-transparent text-xs sm:text-sm font-bold text-[#0B1F3A] focus:outline-none"
+                        >
+                          <option>Mumbai</option>
+                          <option>Hyderabad</option>
+                          <option>Delhi NCR</option>
+                          <option>Kolkata</option>
+                        </select>
+                      </div>
+
+                      <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/90">
+                        <label className="text-[10px] font-extrabold uppercase text-slate-400 flex items-center gap-1">
+                          <Calendar size={10} className="text-amber-500" /> Pickup Date &amp; Time
+                        </label>
+                        <input
+                          type="datetime-local"
+                          value={pickupDate}
+                          onChange={(e) => setPickupDate(e.target.value)}
+                          className="w-full mt-0.5 bg-transparent text-xs font-bold text-[#0B1F3A] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/90">
+                      <label className="text-[10px] font-extrabold uppercase text-slate-400 flex items-center gap-1">
+                        <MapPin size={10} className="text-amber-500" /> Pickup Address / Airport Terminal
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Mumbai T2 Arrivals / Powai / HITEC City"
+                        value={pickupPoint}
+                        onChange={(e) => setPickupPoint(e.target.value)}
+                        className="w-full mt-0.5 bg-transparent text-xs sm:text-sm font-bold text-[#0B1F3A] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 px-3.5 py-2.5 rounded-xl text-xs">
+                      <span className="font-bold text-[#0B1F3A]">
+                        {tripCategory === 'Hourly Rentals'
+                          ? 'Package: ₹500/hr · Unlimited Kms'
+                          : 'First Ride Offer: Pay ₹300 now, balance post-trip'}
+                      </span>
+                      <span className="font-black text-amber-700">BYD eMAX 7</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setBookingStep(2)}
+                      className="w-full bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md shadow-amber-400/20"
+                    >
+                      <span>Continue to Lock Ride</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleCabBooking} className="space-y-3">
+                    <div className="flex items-center justify-between text-xs bg-[#F8FAFC] px-3.5 py-2 rounded-xl border border-slate-200">
+                      <span className="font-bold text-slate-600">
+                        {tripCategory} · {city}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setBookingStep(1)}
+                        className="font-extrabold text-amber-600 underline"
+                      >
+                        Edit
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      required
+                      placeholder="Passenger Full Name"
+                      value={passengerName}
+                      onChange={(e) => setPassengerName(e.target.value)}
+                      className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="WhatsApp / Mobile Number"
+                      value={passengerPhone}
+                      onChange={(e) => setPassengerPhone(e.target.value)}
+                      className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full bg-[#0B1F3A] hover:bg-slate-800 disabled:opacity-60 text-white font-extrabold py-3.5 rounded-xl text-xs sm:text-sm transition"
+                    >
+                      {submitting ? 'Locking Chauffeur...' : 'Confirm Reservation for ₹300 →'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 3. MEET YOUR FLEET (BYD View 1 - 5 Interactive Gallery) */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      {/* 3. MEET YOUR FLEET (BYD eMAX 7 Interactive 5-View Showcase) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-11">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
-              All-Electric Luxury MPV
+              All-Electric Flagship Fleet
             </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-1">
-              Meet Your Fleet
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] mt-0.5">
+              Inside the BYD eMAX 7
             </h2>
           </div>
 
-          {/* BYD View 1 to 5 Switcher Pills */}
-          <div className="flex flex-wrap gap-2">
+          {/* BYD 5-View Switcher Pills */}
+          <div className="flex flex-wrap gap-1.5">
             {BYD_VIEWS.map((v) => {
               const isSelected = activeView.id === v.id;
               return (
                 <button
                   key={v.id}
                   onClick={() => setActiveView(v)}
-                  className={`px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
                     isSelected
-                      ? 'bg-[#0B1F3A] text-amber-400 shadow-md'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                      ? 'bg-[#0B1F3A] text-amber-400 shadow-sm'
+                      : 'bg-white text-slate-600 border border-slate-200 hover:border-amber-400'
                   }`}
                 >
                   {v.label}
@@ -313,396 +492,252 @@ export default function LuxeCabsPage() {
           </div>
         </div>
 
-        {/* Active BYD Showcase Frame */}
+        {/* Showcase Frame */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeView.id}
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.25 }}
-            className="bg-white rounded-[2.5rem] border border-slate-200/80 overflow-hidden shadow-sm grid lg:grid-cols-12"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.22 }}
+            className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm grid lg:grid-cols-12"
           >
-            <div className="lg:col-span-7 h-72 sm:h-96 bg-slate-900 relative overflow-hidden">
+            <div className="lg:col-span-7 h-60 sm:h-80 bg-slate-900 relative overflow-hidden">
               <img
                 src={activeView.image}
                 alt={activeView.title}
-                className="w-full h-full object-cover opacity-90"
+                className="w-full h-full object-cover opacity-95"
               />
-              <span className="absolute top-4 left-4 bg-slate-950/80 backdrop-blur text-amber-400 text-xs font-extrabold px-3.5 py-1.5 rounded-full uppercase">
+              <span className="absolute top-3.5 left-3.5 bg-[#0B1F3A]/85 backdrop-blur text-amber-400 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase">
                 {activeView.label}
               </span>
             </div>
 
-            <div className="lg:col-span-5 p-8 md:p-10 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+            <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div className="space-y-2.5">
+                <span className="inline-block text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-3 py-1 rounded-full">
                   {activeView.specs}
                 </span>
-                <h3 className="text-2xl font-extrabold text-[#0B1F3A] mt-4">
+                <h3 className="text-xl font-extrabold text-[#0B1F3A] leading-snug">
                   {activeView.title}
                 </h3>
-                <p className="text-slate-600 text-sm mt-3 leading-relaxed">
+                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
                   {activeView.caption}
                 </p>
               </div>
 
               <button
-                onClick={() => openBookingWithCategory('Airport Transfers')}
-                className="mt-8 w-full bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition"
+                onClick={() => selectCategoryAndScroll('Airport Transfers')}
+                className="w-full bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition"
               >
                 <span>Reserve BYD eMAX 7 for ₹300</span>
-                <ArrowRight size={16} className="text-amber-400" />
+                <ArrowRight size={15} className="text-amber-400" />
               </button>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Included with Every Ride (6 Amenities Strip) */}
-        <div className="mt-12 bg-white rounded-3xl border border-slate-200/80 p-7">
-          <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-5">
-            Included with Every Ride
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {INCLUDED_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/60"
-                >
-                  <div className="p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0">
-                    <Icon size={18} />
-                  </div>
-                  <span className="text-xs font-extrabold text-[#0B1F3A]">{item.label}</span>
+        {/* 6 Complimentary Cabin Amenities */}
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {INCLUDED_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="flex items-center gap-2.5 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm"
+              >
+                <div className="p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+                  <Icon size={16} />
                 </div>
+                <span className="text-xs font-extrabold text-[#0B1F3A]">{item.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. WHERE CAN WE TAKE YOU? (4 Ride Packages with Clear Pricing) */}
+      <section className="bg-white border-y border-slate-200/80 py-11 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-7">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+              Tailored Packages
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] mt-0.5">
+              Where Can We Take You?
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {USE_CASES.map((uc) => {
+              const Icon = uc.icon;
+              return (
+                <motion.div
+                  key={uc.title}
+                  whileHover={{ y: -4 }}
+                  onClick={() => selectCategoryAndScroll(uc.category)}
+                  className="cursor-pointer bg-[#F8FAFC] hover:bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-amber-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="w-9 h-9 rounded-xl bg-[#0B1F3A] text-amber-400 flex items-center justify-center">
+                        <Icon size={17} />
+                      </div>
+                      <span className="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                        {uc.tag}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-extrabold text-[#0B1F3A]">{uc.title}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{uc.desc}</p>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-extrabold">
+                    <span className="text-emerald-700">{uc.price}</span>
+                    <span className="text-[#0B1F3A] inline-flex items-center gap-1">
+                      Book <ArrowRight size={13} className="text-amber-500" />
+                    </span>
+                  </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 4. WHY RIDERS CHOOSE LUXE (4 Pillars) */}
-      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mb-12">
+      {/* 5. WHY RIDERS CHOOSE LUXE */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-11">
+        <div className="mb-7">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+            The LUXE Standard
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] mt-0.5">
             Why Riders Choose Luxe
           </h2>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {WHY_LUXE.map((item, idx) => (
-              <div
-                key={item.title}
-                className="p-7 rounded-3xl bg-[#FAF9F6] border border-slate-200/70 flex flex-col justify-between"
-              >
-                <span className="text-xs font-black text-amber-600">0{idx + 1}</span>
-                <div className="mt-6">
-                  <h3 className="text-xl font-extrabold text-[#0B1F3A]">{item.title}</h3>
-                  <p className="text-sm text-slate-600 mt-2">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
-      </section>
 
-      {/* 5. WHERE CAN WE TAKE YOU? (4 Clickable Occasion Cards) */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mb-10">
-          Where Can We Take You?
-        </h2>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {USE_CASES.map((uc) => (
-            <motion.div
-              key={uc.title}
-              whileHover={{ y: -4 }}
-              onClick={() => openBookingWithCategory(uc.category)}
-              className="cursor-pointer bg-white p-7 rounded-3xl border border-slate-200/90 hover:border-amber-400 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {WHY_LUXE.map((item) => (
+            <div
+              key={item.num}
+              className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col justify-between gap-3"
             >
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-extrabold text-[#0B1F3A]">{uc.title}</h3>
-                <span className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 font-black flex items-center justify-center">
-                  →
-                </span>
+              <span className="text-xs font-black text-amber-600">{item.num}</span>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0B1F3A]">{item.title}</h3>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
               </div>
-              <p className="text-sm text-slate-600 mt-4">{uc.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* 6. WHAT RIDERS ARE SAYING + TRUSTED BY TEAMS */}
-      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mb-10">
-            What Riders Are Saying
-          </h2>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {RIDER_REVIEWS.map((rev) => (
-              <div key={rev.name} className="p-7 rounded-3xl bg-[#FAF9F6] border border-slate-200/70 flex flex-col justify-between">
-                <div>
-                  <div className="flex gap-1 text-amber-400 mb-3">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={15} className="fill-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">“{rev.quote}”</p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-slate-200/70">
-                  <p className="text-sm font-extrabold text-[#0B1F3A]">{rev.name}</p>
-                  <p className="text-xs text-slate-500">{rev.role}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-14 pt-10 border-t border-slate-200 text-center">
-            <p className="text-sm font-extrabold text-slate-500">
-              Trusted by teams at <span className="text-[#0B1F3A]">TCS, Infosys, Deloitte & more</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. CORPORATE REFERRAL (Earn ₹10,000) + GOT QUESTIONS? */}
-      <section className="max-w-6xl mx-auto px-6 py-20 space-y-12">
-        <div className="bg-gradient-to-r from-slate-950 via-[#0B1F3A] to-slate-950 text-white rounded-[2.5rem] p-8 md:p-14 grid lg:grid-cols-12 gap-8 items-center shadow-2xl">
-          <div className="lg:col-span-8 space-y-4">
-            <span className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-1 rounded-full">
-              <Gift size={14} /> Corporate Referral
-            </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold">
-              Refer Your Company, Earn <span className="text-amber-400">₹10000</span>
+      {/* 6. RIDER REVIEWS + CORPORATE REFERRAL BANNER */}
+      <section className="bg-white border-t border-slate-200/80 py-11 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto space-y-10">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] mb-6">
+              What Riders Are Saying
             </h2>
-            <p className="text-slate-300 text-base leading-relaxed max-w-2xl">
-              Simply refer us to your HR or admin team. Once they partner with us, you'll receive a guaranteed ₹10,000 Amazon voucher or bank transfer as our way of saying thank you.
-            </p>
-            <button
-              onClick={() => {
-                setReferralSent(false);
-                setShowReferralModal(true);
-              }}
-              className="mt-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-sm transition"
-            >
-              Participate Now
-            </button>
+
+            <div className="grid md:grid-cols-3 gap-4">
+              {RIDER_REVIEWS.map((rev) => (
+                <div key={rev.name} className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 flex flex-col justify-between">
+                  <div>
+                    <div className="flex gap-1 text-amber-400 mb-2">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={13} className="fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">“{rev.quote}”</p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-200/70">
+                    <p className="text-xs font-extrabold text-[#0B1F3A]">{rev.name}</p>
+                    <p className="text-[11px] text-slate-500">{rev.role}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="lg:col-span-4 bg-white/5 border border-white/10 rounded-3xl p-6 text-center">
-            <p className="text-xs uppercase font-bold text-amber-400 tracking-wider">
-              Corporate employees in luxury transportation
-            </p>
-            <p className="text-4xl font-black mt-3">₹10,000</p>
-            <p className="text-xs text-slate-400 mt-1">Amazon Voucher or Direct Bank Transfer</p>
-          </div>
-        </div>
-
-        {/* Got Questions? Strip */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h3 className="text-2xl font-extrabold text-[#0B1F3A]">Got Questions?</h3>
-          <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold">
-            <Link
-              to="/how-it-works"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900"
-            >
-              <HelpCircle size={15} /> Read FAQs
-            </Link>
-            <a
-              href="tel:02048556149"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900"
-            >
-              <Phone size={15} /> Call Us
-            </a>
-            <a
-              href="https://wa.me/912048556149"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
-            >
-              <MessageCircle size={15} /> WhatsApp
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. LUXE FOOTER (Exact Links with Tourflo Branding) */}
-      <footer className="bg-slate-950 text-slate-300 border-t border-slate-900">
-        <div className="max-w-7xl mx-auto px-6 py-16">
-          <div className="flex flex-col md:flex-row md:items-center justify-between pb-10 border-b border-slate-800 gap-4">
-            <div>
-              <Link to="/routes" className="text-3xl font-extrabold tracking-tight text-white">
-                tour<span className="text-amber-400">flo</span>
-              </Link>
-              <p className="text-xs text-emerald-400 font-bold mt-1.5 flex items-center gap-1.5">
-                <ShieldCheck size={15} /> ISO/IEC 27001:2022 Certified
+          {/* Corporate Referral Banner */}
+          <div className="bg-[#0B1F3A] text-white rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 bg-amber-400 text-[#0B1F3A] text-[11px] font-extrabold px-3 py-0.5 rounded-full">
+                <Gift size={13} /> Corporate Referral Program
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black">
+                Refer Your Company, Earn <span className="text-amber-400">₹10,000</span>
+              </h3>
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl">
+                Connect us with your HR or Admin team. Once they onboard Tourflo for employee commutes or executive cabs, receive ₹10,000 via Amazon voucher or direct bank transfer.
               </p>
-            </div>
-
-            <Link
-              to="/routes"
-              className="bg-amber-400 text-slate-950 text-xs font-extrabold px-5 py-2.5 rounded-full self-start"
-            >
-              Install App
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 py-12 text-xs">
-            {/* Services */}
-            <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider mb-4">Services</h4>
-              <ul className="space-y-2.5 text-slate-400 font-medium">
-                <li><button onClick={() => openBookingWithCategory('Airport Transfers')} className="hover:text-amber-400">Airport Transfers</button></li>
-                <li><button onClick={() => openBookingWithCategory('Navi Mumbai Airport Taxi')} className="hover:text-amber-400">Navi Mumbai Airport Taxi</button></li>
-                <li><button onClick={() => openBookingWithCategory('Local Trips')} className="hover:text-amber-400">Local Trips</button></li>
-                <li><button onClick={() => openBookingWithCategory('Hourly Rentals')} className="hover:text-amber-400">Hourly Rentals</button></li>
-                <li><button onClick={() => openBookingWithCategory('Outstation Trips')} className="hover:text-amber-400">Outstation Trips</button></li>
-                <li><Link to="/rentals" className="hover:text-amber-400">Events</Link></li>
-                <li><Link to="/corporate" className="hover:text-amber-400">Corporate</Link></li>
-                <li><Link to="/rentals" className="hover:text-amber-400">Bus Rentals</Link></li>
-                <li><Link to="/routes" className="hover:text-amber-400">Home to Office AC Bus</Link></li>
-              </ul>
-            </div>
-
-            {/* Support */}
-            <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider mb-4">Support</h4>
-              <ul className="space-y-2.5 text-slate-400 font-medium">
-                <li><a href="tel:02048556149" className="hover:text-amber-400">Call Us</a></li>
-                <li><a href="https://wa.me/912048556149" target="_blank" rel="noreferrer" className="hover:text-amber-400">WhatsApp</a></li>
-                <li><a href="mailto:support@tourflo.in" className="hover:text-amber-400">Email</a></li>
-                <li><Link to="/how-it-works" className="hover:text-amber-400">FAQs</Link></li>
-              </ul>
-            </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider mb-4">Company</h4>
-              <ul className="space-y-2.5 text-slate-400 font-medium">
-                <li><Link to="/how-it-works" className="hover:text-amber-400">Privacy Policy</Link></li>
-                <li><Link to="/how-it-works" className="hover:text-amber-400">Terms & Conditions</Link></li>
-                <li><Link to="/careers" className="hover:text-amber-400">Blog</Link></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-8 border-t border-slate-900 text-xs text-slate-500">
-            © {new Date().getFullYear()} Tourflo LUXE Mobility. All rights reserved.
-          </div>
-        </div>
-      </footer>
-
-      {/* BOOK YOUR CAB NOW MODAL (₹300 First Ride Offer) */}
-      {showBookingModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-7 shadow-2xl">
-            <div className="flex justify-between items-center border-b pb-3">
-              <div>
-                <span className="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
-                  First Ride Offer • ₹300 Upfront
-                </span>
-                <h3 className="text-lg font-extrabold mt-1">Book Tourflo LUXE Cab</h3>
-              </div>
-              <button onClick={() => setShowBookingModal(false)} className="p-1.5 hover:bg-slate-100 rounded-full">
-                <X size={20} />
+              <button
+                onClick={() => {
+                  setReferralSent(false);
+                  setShowReferralModal(true);
+                }}
+                className="mt-1 bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-2.5 rounded-xl text-xs transition"
+              >
+                Participate Now →
               </button>
             </div>
 
-            {bookingConfirmed ? (
-              <div className="text-center py-8 space-y-3">
-                <CheckCircle2 size={46} className="text-emerald-600 mx-auto" />
-                <h4 className="text-xl font-extrabold">LUXE Cab Reserved!</h4>
-                <p className="text-xs text-slate-600">
-                  Your <strong>{tripCategory}</strong> ({city}) is locked for ₹300. Chauffeur details sent via SMS.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleCabBooking} className="mt-4 space-y-3">
-                <select
-                  value={tripCategory}
-                  onChange={(e) => setTripCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white"
-                >
-                  <option>Airport Transfers</option>
-                  <option>Navi Mumbai Airport Taxi</option>
-                  <option>Hourly Rentals (₹500/hr Unlimited Kms)</option>
-                  <option>Outstation Trips</option>
-                  <option>Special Events</option>
-                </select>
+            <div className="lg:col-span-4 bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
+              <p className="text-[11px] uppercase font-bold text-amber-400 tracking-wider">
+                Guaranteed Reward
+              </p>
+              <p className="text-3xl font-black mt-1">₹10,000</p>
+              <p className="text-[11px] text-slate-400 mt-1">Amazon Voucher or Bank Transfer</p>
+            </div>
+          </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white"
-                  >
-                    <option>Mumbai</option>
-                    <option>Hyderabad</option>
-                    <option>Delhi</option>
-                    <option>Kolkata</option>
-                  </select>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={pickupDate}
-                    onChange={(e) => setPickupDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold"
-                  />
-                </div>
-
-                <input
-                  type="text"
-                  required
-                  placeholder="Pickup Address / Terminal"
-                  value={pickupPoint}
-                  onChange={(e) => setPickupPoint(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Passenger Full Name"
-                  value={passengerName}
-                  onChange={(e) => setPassengerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                />
-                <input
-                  type="tel"
-                  required
-                  placeholder="Mobile Number"
-                  value={passengerPhone}
-                  onChange={(e) => setPassengerPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                />
-
-                <button
-                  type="submit"
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm transition"
-                >
-                  Reserve Now for ₹300
-                </button>
-              </form>
-            )}
+          {/* Quick Help Bar */}
+          <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#0B1F3A]">Need help with a custom booking?</h3>
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+              <Link
+                to="/how-it-works"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-[#0B1F3A]"
+              >
+                <HelpCircle size={14} /> Read FAQs
+              </Link>
+              <a
+                href="tel:02048556149"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-[#0B1F3A]"
+              >
+                <Phone size={14} /> 020-48556149
+              </a>
+              <a
+                href="https://wa.me/912048556149"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+              >
+                <MessageCircle size={14} /> WhatsApp
+              </a>
+            </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* CORPORATE REFERRAL MODAL (Earn ₹10,000) */}
+      {/* 7. UNIFORM SHARED FOOTER */}
+      <Footer />
+
+      {/* CORPORATE REFERRAL MODAL */}
       {showReferralModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-7 shadow-2xl">
+          <div className="bg-white text-[#0B1F3A] rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-lg font-extrabold">Refer & Earn ₹10,000</h3>
+              <h3 className="text-base font-extrabold">Refer &amp; Earn ₹10,000</h3>
               <button onClick={() => setShowReferralModal(false)} className="p-1.5 hover:bg-slate-100 rounded-full">
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {referralSent ? (
-              <div className="text-center py-8 space-y-2">
+              <div className="text-center py-7 space-y-2">
                 <CheckCircle2 size={44} className="text-emerald-600 mx-auto" />
-                <h4 className="text-xl font-extrabold">Referral Registered!</h4>
+                <h4 className="text-lg font-extrabold">Referral Registered!</h4>
                 <p className="text-xs text-slate-600">
                   Once your HR/Admin team partners with Tourflo, ₹10,000 reward will be credited to you.
                 </p>
@@ -715,7 +750,7 @@ export default function LuxeCabsPage() {
                   placeholder="Company Name"
                   value={refCompany}
                   onChange={(e) => setRefCompany(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"
                 />
                 <input
                   type="text"
@@ -723,7 +758,7 @@ export default function LuxeCabsPage() {
                   placeholder="HR / Admin Name & Email/Phone"
                   value={refHrContact}
                   onChange={(e) => setRefHrContact(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"
                 />
                 <input
                   type="tel"
@@ -731,11 +766,11 @@ export default function LuxeCabsPage() {
                   placeholder="Your Mobile Number (for ₹10,000 reward)"
                   value={refYourPhone}
                   onChange={(e) => setRefYourPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full bg-[#0B1F3A] text-white font-extrabold py-3.5 rounded-xl text-sm"
+                  className="w-full bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs sm:text-sm transition"
                 >
                   Submit Referral
                 </button>

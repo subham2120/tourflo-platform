@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  MapPin,
-  Armchair,
   QrCode,
-  RefreshCw,
   ShieldCheck,
   Navigation,
   Clock,
@@ -16,7 +13,6 @@ import {
   Smartphone,
   Bus,
   PhoneCall,
-  AlertCircle,
 } from 'lucide-react';
 import Footer from '../../../components/layout/Footer';
 
@@ -172,45 +168,43 @@ export default function HowItWorksPage() {
   const currentFlow = WORKFLOW_TABS[activeTab];
 
   return (
-    <div className="bg-[#F8F8F6] text-[#0B1F3A] min-h-screen">
-      {/* 1. HERO SECTION */}
-      <section className="bg-[#0B1F3A] text-white pt-16 pb-24 px-6 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-[34rem] h-[34rem] bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto text-center relative z-10">
+    <div className="bg-[#F8FAFC] text-[#0B1F3A] min-h-screen">
+      {/* 1. TIGHT HERO SECTION (Deep Navy + Amber Theme) */}
+      <section className="bg-[#0B1F3A] text-white pt-6 md:pt-8 pb-10 px-4 sm:px-6 relative overflow-hidden">
+        <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.span
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full mb-6"
+            className="inline-flex items-center gap-1.5 bg-amber-400 text-[#0B1F3A] text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full mb-4 shadow-sm"
           >
-            <Sparkles size={14} /> How Tourflo Works
+            <Sparkles size={13} /> How Tourflo Works
           </motion.span>
 
           <motion.h1
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.06] max-w-4xl mx-auto"
+            transition={{ duration: 0.4 }}
+            className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.08] max-w-4xl mx-auto"
           >
             Your daily office commute,{' '}
             <span className="text-amber-400">upgraded to first class.</span>
           </motion.h1>
 
-          <p className="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mt-6 leading-relaxed">
+          <p className="text-slate-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mt-4 leading-relaxed">
             Guaranteed AC recliner seats, live GPS bus tracking, and 60-second booking across Mumbai, Hyderabad, Delhi NCR, and Kolkata.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/book"
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-sm shadow-xl shadow-amber-400/20 transition inline-flex items-center gap-2"
+              className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-6 py-3 rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-400/20 transition inline-flex items-center gap-2"
             >
               <span>Book Your First Ride</span>
-              <ArrowRight size={17} />
+              <ArrowRight size={16} />
             </Link>
             <Link
               to="/routes"
-              className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-7 py-4 rounded-2xl text-sm transition"
+              className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm transition"
             >
               Explore Available Routes
             </Link>
@@ -219,18 +213,18 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 2. INTERACTIVE 4-TAB WORKFLOW + LIVE APP SIMULATOR */}
-      <section className="max-w-7xl mx-auto px-6 py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-12">
         {/* Category Switcher Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-12">
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
           {Object.keys(WORKFLOW_TABS).map((tab) => {
             const isSelected = activeTab === tab;
             return (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold transition ${
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition ${
                   isSelected
-                    ? 'bg-[#0B1F3A] text-amber-400 shadow-lg'
+                    ? 'bg-[#0B1F3A] text-amber-400 shadow-md'
                     : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'
                 }`}
               >
@@ -244,35 +238,39 @@ export default function HowItWorksPage() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
+            exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25 }}
-            className="grid lg:grid-cols-12 gap-10 items-center"
+            className="grid lg:grid-cols-12 gap-8 items-center"
           >
             {/* Left 3 Steps */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-4">
               <div>
-                <span className="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3.5 py-1 rounded-full">
+                <span className="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
                   {currentFlow.badge}
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] mt-3 leading-tight">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#0B1F3A] mt-2 leading-tight">
                   {currentFlow.headline}
                 </h2>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {currentFlow.steps.map((s) => (
                   <div
                     key={s.num}
-                    className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex items-start gap-4"
+                    className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-start gap-3.5"
                   >
-                    <span className="w-10 h-10 rounded-2xl bg-[#0B1F3A] text-amber-400 font-black text-xs flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#0B1F3A] text-amber-400 font-black text-xs flex items-center justify-center shrink-0">
                       {s.num}
                     </span>
                     <div>
-                      <h3 className="text-lg font-extrabold text-[#0B1F3A]">{s.title}</h3>
-                      <p className="text-sm text-slate-600 mt-1 leading-relaxed">{s.desc}</p>
+                      <h3 className="text-base sm:text-lg font-extrabold text-[#0B1F3A]">
+                        {s.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                        {s.desc}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -281,17 +279,17 @@ export default function HowItWorksPage() {
 
             {/* Right Interactive Live Phone Preview */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-[350px] bg-[#0B1F3A] rounded-[2.75rem] p-3.5 shadow-2xl border-4 border-slate-800">
-                <div className="bg-white rounded-[2.2rem] overflow-hidden">
+              <div className="w-full max-w-[335px] bg-[#0B1F3A] rounded-[2.5rem] p-3 shadow-2xl border-4 border-slate-800">
+                <div className="bg-white rounded-[2rem] overflow-hidden">
                   {/* Status Bar */}
-                  <div className="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-slate-800">
+                  <div className="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-[#0B1F3A]">
                     <span>9:30</span>
-                    <div className="w-20 h-5 bg-slate-950 rounded-full" />
+                    <div className="w-16 h-4 bg-slate-950 rounded-full" />
                     <span>5G 100%</span>
                   </div>
 
                   {/* Screen Header */}
-                  <div className="px-5 py-3 bg-[#F8F8F6] border-b border-slate-200/70 flex items-center justify-between">
+                  <div className="px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-200/70 flex items-center justify-between">
                     <span className="text-xs font-extrabold text-[#0B1F3A]">
                       {currentFlow.phoneHeader}
                     </span>
@@ -299,23 +297,23 @@ export default function HowItWorksPage() {
                   </div>
 
                   {/* Screen Body */}
-                  <div className="p-5 space-y-4">
-                    <div className="p-4 rounded-2xl bg-[#0B1F3A] text-white space-y-2">
+                  <div className="p-4 space-y-3">
+                    <div className="p-4 rounded-2xl bg-[#0B1F3A] text-white space-y-1.5">
                       <span className="text-[10px] font-extrabold uppercase text-amber-400 tracking-wider">
                         Tourflo Live Pass
                       </span>
-                      <h4 className="text-lg font-extrabold">{currentFlow.phoneTitle}</h4>
+                      <h4 className="text-base sm:text-lg font-extrabold">{currentFlow.phoneTitle}</h4>
                       <p className="text-xs text-slate-300">{currentFlow.phoneMeta}</p>
 
-                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between">
+                      <div className="pt-2.5 mt-2 border-t border-white/10 flex items-center justify-between">
                         <span className="text-[11px] font-bold text-emerald-400">
                           ✓ {currentFlow.phoneStatus}
                         </span>
-                        <QrCode size={28} className="text-amber-400 shrink-0" />
+                        <QrCode size={26} className="text-amber-400 shrink-0" />
                       </div>
                     </div>
 
-                    <div className="bg-[#F8F8F6] p-4 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs">
+                    <div className="bg-[#F8FAFC] p-3.5 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
                       <div className="flex items-center justify-between font-bold">
                         <span className="text-slate-500">AC Coach Comfort</span>
                         <span className="text-[#0B1F3A]">Volvo / Mercedes</span>
@@ -332,7 +330,7 @@ export default function HowItWorksPage() {
 
                     <Link
                       to="/book"
-                      className="block w-full text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs transition"
+                      className="block w-full text-center bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3 rounded-xl text-xs transition"
                     >
                       Try Live Seat Booking →
                     </Link>
@@ -345,38 +343,38 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 3. RESCHEDULE & CANCELLATION POLICIES */}
-      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
+      <section className="bg-white border-y border-slate-200/80 py-10 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+          <div className="max-w-2xl mb-7">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
               Commuter-First Policies
             </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2">
+            <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
               Plans change. Your ticket adapts.
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-7">
+          <div className="grid md:grid-cols-2 gap-5">
             {POLICY_CARDS.map((card) => (
               <div
                 key={card.type}
-                className="p-8 rounded-[2rem] bg-[#F8F8F6] border border-slate-200/80 flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 flex flex-col justify-between"
               >
                 <div>
-                  <span className="text-xs font-extrabold uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+                  <span className="text-[11px] font-extrabold uppercase text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
                     {card.type}
                   </span>
-                  <h3 className="text-2xl font-extrabold text-[#0B1F3A] mt-4">
+                  <h3 className="text-xl font-extrabold text-[#0B1F3A] mt-3">
                     {card.highlight}
                   </h3>
                   <p className="text-xs font-bold text-emerald-700 mt-1 flex items-center gap-1.5">
                     <Clock size={14} /> {card.window}
                   </p>
 
-                  <ul className="mt-5 space-y-2.5">
+                  <ul className="mt-4 space-y-2">
                     {card.points.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2 text-sm text-slate-600 font-medium">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+                      <li key={pt} className="flex items-start gap-2 text-xs sm:text-sm text-slate-600 font-medium">
+                        <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
                         <span>{pt}</span>
                       </li>
                     ))}
@@ -389,8 +387,8 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 4. SAFETY & RELIABILITY GUARANTEES */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               icon: ShieldCheck,
@@ -415,12 +413,15 @@ export default function HowItWorksPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="bg-white p-6 rounded-3xl border border-slate-200/80">
-                <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
-                  <Icon size={22} />
+              <div
+                key={item.title}
+                className="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-amber-400 transition"
+              >
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+                  <Icon size={20} />
                 </div>
-                <h3 className="text-lg font-extrabold text-[#0B1F3A]">{item.title}</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">{item.desc}</p>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#0B1F3A]">{item.title}</h3>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
               </div>
             );
           })}
@@ -428,38 +429,38 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 5. FAQS ACCORDION */}
-      <section className="max-w-4xl mx-auto px-6 pb-20">
-        <div className="text-center mb-10">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="text-center mb-6">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
             FAQs
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] mt-2">
+          <h2 className="text-2xl md:text-3xl font-black text-[#0B1F3A] mt-0.5">
             Common questions, answered.
           </h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {FAQS.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div
                 key={item.q}
-                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden"
+                className="bg-white rounded-xl border border-slate-200/90 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm md:text-base text-[#0B1F3A]"
+                  className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-4 font-extrabold text-xs sm:text-sm text-[#0B1F3A]"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    size={18}
+                    size={16}
                     className={`shrink-0 transition-transform ${
                       isOpen ? 'rotate-180 text-amber-500' : 'text-slate-400'
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                  <div className="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
                     {item.a}
                   </div>
                 )}
@@ -470,24 +471,24 @@ export default function HowItWorksPage() {
       </section>
 
       {/* 6. READY TO RIDE CTA */}
-      <section className="max-w-6xl mx-auto px-6 pb-20">
-        <div className="bg-[#0B1F3A] text-white rounded-[2.5rem] p-10 md:p-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="bg-[#0B1F3A] text-white rounded-3xl p-7 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <h2 className="text-3xl md:text-5xl font-extrabold">Ready to ride?</h2>
-            <p className="text-slate-300 mt-2 text-base">
+            <h2 className="text-2xl md:text-3xl font-black">Ready to ride?</h2>
+            <p className="text-slate-300 mt-1 text-xs sm:text-sm">
               Pick your route and lock your AC window seat in 60 seconds.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               to="/book"
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-4 rounded-2xl text-sm transition"
+              className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-6 py-3 rounded-xl text-xs sm:text-sm transition"
             >
               Book Now
             </Link>
             <Link
               to="/routes"
-              className="bg-white/10 hover:bg-white/15 text-white font-bold px-7 py-4 rounded-2xl text-sm transition"
+              className="bg-white/10 hover:bg-white/15 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm transition"
             >
               View Routes
             </Link>

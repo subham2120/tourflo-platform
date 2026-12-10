@@ -21,65 +21,64 @@ export default function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="sticky top-3 z-50 px-3 sm:px-4">
-      <nav className="max-w-7xl mx-auto bg-white/95 backdrop-blur-md shadow-lg shadow-slate-200/60 border border-slate-100 rounded-full px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-       {/* Logo */}
-<Link
-  to="/"
-  onClick={closeMenu}
-  className="flex items-center gap-2.5 shrink-0"
->
-  <img
-    src="/tourflo-logo.png"
-    alt="Tourflo Logo"
-    className="w-10 h-10 object-contain"
-  />
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        {/* 1. Logo */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="flex items-center gap-2.5 shrink-0"
+        >
+          <img
+            src="/tourflo-logo.png"
+            alt="Tourflo Logo"
+            className="w-9 h-9 object-contain"
+          />
+          <span className="text-2xl font-extrabold tracking-tight text-[#0B1F3A]">
+            tour<span className="text-amber-500">flo</span>
+          </span>
+        </Link>
 
-  <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-    tour<span className="text-amber-500">flo</span>
-  </span>
-</Link>
-
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-semibold text-slate-600">
+        {/* 2. Desktop Links */}
+        <div className="hidden lg:flex items-center gap-5 xl:gap-6">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `relative py-1.5 transition ${
+                `relative py-5 text-[13px] transition-colors ${
                   isActive
-                    ? 'text-slate-950 font-extrabold after:content-[""] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-amber-400 after:rounded-full'
-                    : 'hover:text-slate-950'
+                    ? 'text-[#0B1F3A] font-bold after:content-[""] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2.5px] after:bg-amber-400'
+                    : 'text-slate-600 font-medium hover:text-[#0B1F3A]'
                 }`
               }
             >
+              {item.label}
               {item.isNew && (
-                <span className="absolute -top-3 right-0 bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded">
+                <span className="ml-1.5 bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
                   NEW
                 </span>
               )}
-              {item.label}
             </NavLink>
           ))}
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2">
+        {/* 3. Right Side Buttons */}
+        <div className="flex items-center gap-3">
           {user ? (
             <Link
               to="/profile"
               onClick={closeMenu}
-              className="hidden sm:inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-[#0B1F3A] text-xs font-extrabold px-3.5 py-2 rounded-full transition whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[#0B1F3A] bg-amber-50 hover:bg-amber-100 border border-amber-200/70 text-xs font-bold px-3.5 py-2 rounded-lg transition whitespace-nowrap"
             >
-              <User size={14} />
+              <User size={14} className="text-amber-600" />
               <span>{user.name.split(' ')[0]}</span>
             </Link>
           ) : (
             <Link
               to="/login"
               onClick={closeMenu}
-              className="hidden sm:inline-flex items-center text-xs font-bold text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 px-3.5 py-2 rounded-full transition whitespace-nowrap"
+              className="hidden sm:inline-flex items-center text-xs font-semibold text-slate-700 hover:text-[#0B1F3A] px-3 py-2 rounded-lg transition whitespace-nowrap"
             >
               Login
             </Link>
@@ -88,31 +87,26 @@ export default function Navbar() {
           <Link
             to="/book"
             onClick={closeMenu}
-            className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-bold px-4 sm:px-5 py-2.5 rounded-full transition whitespace-nowrap"
+            className="bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-semibold px-4 sm:px-5 py-2.5 rounded-lg shadow-sm transition whitespace-nowrap"
           >
             Book Now
           </Link>
 
-          {/* Mobile Hamburger Button */}
+          {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-900 transition"
+            className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg text-slate-700 hover:bg-slate-100 transition"
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Dropdown */}
+      {/* 4. Mobile Dropdown */}
       {menuOpen && (
-        <div
-          id="mobile-navigation"
-          className="lg:hidden max-w-7xl mx-auto mt-2 bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl shadow-xl p-3 max-h-[75vh] overflow-y-auto"
-        >
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 shadow-lg">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <NavLink
@@ -120,32 +114,31 @@ export default function Navbar() {
                 to={item.path}
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition ${
+                  `flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition ${
                     isActive
-                      ? 'bg-amber-50 text-slate-950'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                      ? 'bg-amber-50 text-[#0B1F3A] font-bold'
+                      : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-[#0B1F3A]'
                   }`
                 }
               >
                 <span>{item.label}</span>
-
                 {item.isNew && (
-                  <span className="bg-amber-400 text-slate-900 text-[9px] font-extrabold px-2 py-1 rounded-full">
+                  <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
                     NEW
                   </span>
                 )}
               </NavLink>
             ))}
 
-            {/* Mobile Customer Account Links */}
-            <div className="border-t border-slate-100 mt-2 pt-2 flex gap-2 px-2">
+            {/* Mobile Account Buttons */}
+            <div className="border-t border-slate-100 mt-2 pt-3 flex gap-2">
               {user ? (
                 <Link
                   to="/profile"
                   onClick={closeMenu}
-                  className="flex-1 flex items-center justify-center gap-1.5 bg-amber-100 text-[#0B1F3A] text-xs font-extrabold py-2.5 rounded-xl"
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-amber-50 text-[#0B1F3A] text-xs font-bold py-2.5 rounded-lg"
                 >
-                  <User size={14} />
+                  <User size={14} className="text-amber-600" />
                   <span>My Profile ({user.name.split(' ')[0]})</span>
                 </Link>
               ) : (
@@ -153,14 +146,14 @@ export default function Navbar() {
                   <Link
                     to="/login"
                     onClick={closeMenu}
-                    className="flex-1 text-center border border-slate-200 text-slate-800 text-xs font-bold py-2.5 rounded-xl"
+                    className="flex-1 text-center border border-slate-200 text-slate-800 text-xs font-semibold py-2.5 rounded-lg"
                   >
                     Login
                   </Link>
                   <Link
                     to="/register"
                     onClick={closeMenu}
-                    className="flex-1 text-center bg-amber-400 text-slate-950 text-xs font-extrabold py-2.5 rounded-xl"
+                    className="flex-1 text-center bg-[#0B1F3A] text-white text-xs font-semibold py-2.5 rounded-lg"
                   >
                     Register
                   </Link>
@@ -170,6 +163,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </div>
+    </header>
   );
 }

@@ -37,7 +37,7 @@ function RouteMapThumbnail({ index }) {
   const variant = variants[index % variants.length];
 
   return (
-    <div className="relative h-44 w-full bg-[#E5E7EB] rounded-2xl overflow-hidden border border-slate-200/80 select-none">
+    <div className="relative h-36 w-full bg-[#E5E7EB] rounded-2xl overflow-hidden border border-slate-200/80 select-none">
       <svg viewBox="0 0 260 160" className="w-full h-full" aria-hidden="true">
         <path d="M0,0 L75,0 L65,65 L95,115 L55,160 L0,160 Z" fill="#D1D5DB" opacity="0.65" />
         <path d="M210,0 L260,0 L260,160 L195,160 L215,90 Z" fill="#D1D5DB" opacity="0.5" />
@@ -55,7 +55,7 @@ function RouteMapThumbnail({ index }) {
           <rect x="8.5" y="7.5" width="7" height="7" rx="1.5" fill="#FFFFFF" />
         </g>
       </svg>
-      <span className="absolute bottom-2 left-2.5 text-[10px] font-bold text-slate-500 bg-white/80 backdrop-blur px-2 py-0.5 rounded">
+      <span className="absolute bottom-2 left-2.5 text-[10px] font-bold text-slate-600 bg-white/85 backdrop-blur px-2 py-0.5 rounded">
         Route Preview
       </span>
     </div>
@@ -80,8 +80,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
   const [availabilityRefreshKey, setAvailabilityRefreshKey] = useState(0);
   const [selectedAvailabilityDate, setSelectedAvailabilityDate] = useState(getLocalDateString);
 
-  // Fetch all routes from the database. The backend search endpoint must
-  // return all active routes when pickup and destination are empty strings.
   const loadRoutes = useCallback(async () => {
     setRoutesLoading(true);
     setRoutesError('');
@@ -93,11 +91,8 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
       const routes = getRouteList(response.data).filter((route) => route && route.id != null);
       setAllTours(routes);
       setAvailabilityByRoute({});
-      // Also refresh seat counts when routes are reloaded after a booking.
       setAvailabilityRefreshKey((current) => current + 1);
 
-      // If the selected city is no longer present in the refreshed data,
-      // return to All Cities instead of leaving an empty filter selected.
       const availablePickupCities = new Set(
         routes.map((route) => cleanText(route.pickupCity)).filter(Boolean)
       );
@@ -123,7 +118,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     loadRoutes();
   }, [loadRoutes, refreshTrigger]);
 
-  // City tabs are generated from the route data, not from a hardcoded city list.
   const cities = useMemo(() => {
     return [...new Set(allTours.map((tour) => cleanText(tour.pickupCity)).filter(Boolean))].sort(
       (a, b) => a.localeCompare(b)
@@ -135,7 +129,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     return allTours.filter((tour) => cleanText(tour.pickupCity) === selectedCity);
   }, [allTours, selectedCity]);
 
-  // Boarding-area filters are also created from the selected city's route data.
   const areas = useMemo(() => {
     const values = new Set();
     cityTours.forEach((tour) => {
@@ -147,8 +140,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     return [...values].sort((a, b) => a.localeCompare(b));
   }, [cityTours]);
 
-  // Show only three boarding areas initially. Keep the selected area visible
-  // when the list is collapsed so the active filter remains clear.
   const visibleAreas = useMemo(() => {
     if (showAllAreas || areas.length <= 3) return areas;
 
@@ -165,9 +156,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     }
   }, [areas, selectedArea]);
 
-  // Fetch date-specific booked seats for the routes currently being displayed.
-  // If an individual availability request fails, its card will show
-  // "Availability unavailable" rather than displaying a misleading seat count.
   const routeIds = useMemo(
     () => cityTours.map((tour) => tour.id).filter((id) => id != null),
     [cityTours]
@@ -217,8 +205,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     return () => {
       isActive = false;
     };
-    // routeIdsKey represents the route IDs; selectedAvailabilityDate is fixed
-    // to today's local date for this page visit.
   }, [routeIdsKey, selectedAvailabilityDate, availabilityRefreshKey]);
 
   const handleCityClick = (city) => {
@@ -229,8 +215,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     setSearchQuery('');
   };
 
-  // Show only three city tabs by default. If a city selected in Smart Search
-  // is outside the first three, keep that selected city visible as the third tab.
   const visibleCities = useMemo(() => {
     if (showAllCities || cities.length <= 3) return cities;
 
@@ -275,7 +259,6 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
     await loadRoutes();
   };
 
-  // Show the selected route as a dedicated in-app details screen.
   if (selectedRouteDetails) {
     return (
       <>
@@ -302,27 +285,30 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
   }
 
   return (
-    <div className="bg-white text-slate-900 min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 pt-12 pb-20">
+    <div className="bg-[#F8FAFC] text-[#0B1F3A] min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-12">
         {/* Header + route search */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] tracking-tight">
+            <span className="text-amber-600 font-extrabold text-[11px] uppercase tracking-widest">
+              Live Schedules
+            </span>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#0B1F3A] tracking-tight mt-0.5">
               Available routes
             </h1>
-            <p className="text-slate-500 text-sm md:text-base mt-1.5">
-              Find a route that works best for you and book a stress-free ride
+            <p className="text-slate-500 text-xs sm:text-sm mt-1">
+              Find a route that works best for you and book a stress-free AC ride
             </p>
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search city, stop or destination..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold focus:outline-none focus:border-amber-400 focus:bg-white transition"
+              className="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold text-[#0B1F3A] focus:outline-none focus:border-amber-400 transition"
             />
           </div>
         </div>
@@ -341,8 +327,8 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
           }}
         />
 
-        {/* Dynamic city tabs: show three cities first, then View More. */}
-        <div className="mt-8 border-b border-slate-200 flex flex-wrap items-center gap-x-8 gap-y-3">
+        {/* Dynamic city tabs */}
+        <div className="mt-6 border-b border-slate-200 flex flex-wrap items-center gap-x-7 gap-y-2">
           {['ALL', ...visibleCities].map((city) => {
             const isActive = selectedCity === city;
             return (
@@ -350,8 +336,8 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                 key={city}
                 type="button"
                 onClick={() => handleCityClick(city)}
-                className={`relative pb-3.5 text-sm md:text-base font-bold transition whitespace-nowrap ${
-                  isActive ? 'text-[#0B1F3A]' : 'text-slate-500 hover:text-slate-800'
+                className={`relative pb-3 text-sm font-bold transition whitespace-nowrap ${
+                  isActive ? 'text-[#0B1F3A]' : 'text-slate-500 hover:text-[#0B1F3A]'
                 }`}
               >
                 {city === 'ALL' ? 'All Cities' : city}
@@ -371,7 +357,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
               type="button"
               onClick={() => setShowAllCities((current) => !current)}
               aria-expanded={showAllCities}
-              className="mb-3 text-xs font-extrabold text-amber-700 hover:text-amber-800 whitespace-nowrap transition"
+              className="mb-2.5 text-xs font-extrabold text-amber-700 hover:text-amber-800 whitespace-nowrap transition"
             >
               {showAllCities ? 'View Less' : `View More (${cities.length - 3})`}
             </button>
@@ -381,15 +367,15 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
             type="button"
             onClick={loadRoutes}
             title="Refresh routes and seat availability"
-            className="ml-auto mb-2 p-2 rounded-full text-slate-500 hover:text-[#0B1F3A] hover:bg-slate-100"
+            className="ml-auto mb-2 p-2 rounded-full text-slate-500 hover:text-[#0B1F3A] hover:bg-amber-50 transition"
           >
-            <RefreshCw size={16} className={routesLoading || availabilityLoading ? 'animate-spin' : ''} />
+            <RefreshCw size={15} className={routesLoading || availabilityLoading ? 'animate-spin text-amber-500' : ''} />
           </button>
         </div>
 
-        {/* Boarding-area filters: show three areas first, with View More. */}
+        {/* Boarding-area filters */}
         {areas.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2.5 mt-6">
+          <div className="flex flex-wrap items-center gap-2 mt-4">
             {['ALL', ...visibleAreas].map((area) => {
               const isSelected = selectedArea === area;
               return (
@@ -397,10 +383,10 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                   key={area}
                   type="button"
                   onClick={() => setSelectedArea(area)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                     isSelected
-                      ? 'bg-[#0B1F3A] text-white shadow-sm'
-                      : 'bg-[#ECECE6] text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#0B1F3A] text-amber-400 shadow-sm'
+                      : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'
                   }`}
                 >
                   {area === 'ALL' ? 'All Areas' : area}
@@ -413,7 +399,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                 type="button"
                 onClick={() => setShowAllAreas((current) => !current)}
                 aria-expanded={showAllAreas}
-                className="px-4 py-2 rounded-full text-xs font-extrabold text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all"
+                className="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-amber-800 bg-amber-100/80 hover:bg-amber-100 transition-all"
               >
                 {showAllAreas ? 'View Less ↑' : `View More +${areas.length - visibleAreas.length}`}
               </button>
@@ -425,33 +411,33 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
         <AnimatePresence mode="wait">
           <motion.div
             key={`${selectedCity}-${selectedArea}`}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.22 }}
-            className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {routesLoading && allTours.length === 0 ? (
-              <div className="col-span-full py-16 text-center text-sm font-semibold text-slate-500">
+              <div className="col-span-full py-12 text-center text-sm font-semibold text-slate-500">
                 Loading routes from database...
               </div>
             ) : routesError ? (
-              <div className="col-span-full py-12 text-center bg-rose-50 rounded-3xl border border-rose-100">
+              <div className="col-span-full py-10 text-center bg-rose-50 rounded-2xl border border-rose-100">
                 <p className="text-sm font-bold text-rose-700">{routesError}</p>
                 <button
                   type="button"
                   onClick={loadRoutes}
-                  className="mt-3 text-xs font-extrabold text-[#0B1F3A] underline"
+                  className="mt-2.5 text-xs font-extrabold text-[#0B1F3A] underline"
                 >
                   Try again
                 </button>
               </div>
             ) : filteredTours.length === 0 ? (
-              <div className="col-span-full py-16 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                <p className="text-slate-600 font-bold">
+              <div className="col-span-full py-12 text-center bg-white rounded-2xl border border-dashed border-slate-300">
+                <p className="text-[#0B1F3A] font-bold text-sm">
                   {selectedCity === 'ALL' ? 'Abhi koi route available nahi hai.' : `${selectedCity} ke liye abhi koi route nahi mila.`}
                 </p>
-                <p className="text-xs text-slate-500 mt-2">
+                <p className="text-xs text-slate-500 mt-1.5">
                   Database mein active routes aur pickup points check karein.
                 </p>
                 <button
@@ -462,7 +448,7 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                     setSelectedArea('ALL');
                     setSearchQuery('');
                   }}
-                  className="mt-3 text-xs font-extrabold text-amber-600 underline"
+                  className="mt-2.5 text-xs font-extrabold text-amber-600 underline"
                 >
                   Show all routes
                 </button>
@@ -494,55 +480,57 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}
-                    whileHover={{ y: -5 }}
-                    className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white rounded-3xl border border-slate-200/90 p-3.5 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all flex flex-col justify-between"
+                    whileHover={{ y: -4 }}
+                    className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white rounded-3xl border border-slate-200/90 p-3 shadow-sm hover:shadow-lg hover:border-amber-400 transition-all flex flex-col justify-between"
                   >
                     <div>
                       <RouteMapThumbnail index={index} />
 
-                      <div className="px-2 pt-4 space-y-3">
+                      <div className="px-2 pt-3 space-y-2">
                         <div>
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
                             <span className="w-2 h-2 rounded-full bg-amber-400" />
-                            <Home size={12} className="text-slate-400" />
+                            <Home size={11} className="text-slate-400" />
                             <span>Pickup Area</span>
                           </div>
-                          <p className="text-base font-extrabold text-[#0B1F3A] mt-0.5 pl-3.5">
+                          <p className="text-sm font-extrabold text-[#0B1F3A] mt-0.5 pl-3.5 line-clamp-1">
                             {pickupArea}
                           </p>
                         </div>
 
                         <div>
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
                             <span className="w-2 h-2 rounded-full bg-[#0B1F3A]" />
-                            <Building2 size={12} className="text-slate-400" />
+                            <Building2 size={11} className="text-slate-400" />
                             <span>Drop Area</span>
                           </div>
-                          <p className="text-sm font-bold text-slate-700 mt-0.5 pl-3.5">
+                          <p className="text-xs font-bold text-slate-700 mt-0.5 pl-3.5 line-clamp-1">
                             {tour.destinationCity || 'Destination not set'}
                           </p>
                         </div>
 
                         {tour.tourTitle && (
-                          <p className="text-xs text-slate-500 font-semibold">{tour.tourTitle}</p>
+                          <p className="text-[11px] text-slate-500 font-semibold line-clamp-1">
+                            {tour.tourTitle}
+                          </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 px-2 flex items-center justify-between gap-2">
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 px-2 flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                          <Clock size={11} /> {tour.departureTime || 'Time not set'}
+                        <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                          <Clock size={10} className="text-amber-500" /> {tour.departureTime || 'Time not set'}
                         </span>
-                        <span className="text-base font-black text-slate-900">
+                        <span className="text-base font-black text-[#0B1F3A]">
                           ₹{Number(tour.farePerSeat) || 0}
                         </span>
-                        <span className="block text-[10px] font-bold text-emerald-600 mt-0.5">
+                        <span className="block text-[10px] font-bold text-emerald-600">
                           {availabilityLoading && !availability
                             ? 'Checking seats...'
                             : freeSeats == null
                               ? 'Availability unavailable'
-                              : `${freeSeats} seats available on selected date`}
+                              : `${freeSeats} seats free`}
                         </span>
                       </div>
 
@@ -553,10 +541,10 @@ export default function AvailableRoutesPage({ refreshTrigger }) {
                           setSelectedRouteDetails(tour);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="shrink-0 bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-1 transition"
+                        className="shrink-0 bg-[#0B1F3A] hover:bg-amber-400 hover:text-[#0B1F3A] text-white text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1 transition"
                       >
-                        <span>View Route</span>
-                        <ArrowRight size={13} className="text-amber-400" />
+                        <span>View</span>
+                        <ArrowRight size={12} />
                       </button>
                     </div>
                   </motion.div>

@@ -123,15 +123,6 @@ const NON_ENG_ROLES = [
   },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
-  }),
-};
-
 export default function CareersPage() {
   const engRef = useRef(null);
   const nonEngRef = useRef(null);
@@ -180,385 +171,302 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="bg-[#061D33] text-white min-h-screen overflow-x-hidden">
-      {/* 1. CAREERS SUB-HEADER */}
-      <motion.div
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
-        className="border-b border-white/10 bg-[#061D33]/90 backdrop-blur-md sticky top-20 z-30 mt-4"
-      >
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/routes" className="text-2xl font-extrabold tracking-tight text-white">
+    <div className="bg-[#0B1F3A] text-white min-h-screen overflow-x-hidden">
+      {/* 1. COMPACT CAREERS SUB-HEADER */}
+      <div className="border-b border-white/10 bg-[#0B1F3A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Link to="/routes" className="text-lg font-extrabold tracking-tight text-white">
               tour<span className="text-amber-400">flo</span>
             </Link>
-            <span className="text-slate-600 text-lg">|</span>
-            <span className="text-base font-bold text-slate-300 tracking-wide">careers</span>
+            <span className="text-slate-600">|</span>
+            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">careers</span>
           </div>
 
-          <div className="flex items-center gap-3 text-sm font-bold">
-            <motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
+          <div className="flex items-center gap-2 sm:gap-3 text-xs font-bold">
+            <button
               onClick={() => engRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="hidden sm:inline-flex px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white transition"
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white transition"
             >
-              Engineering roles
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
+              Engineering
+            </button>
+            <button
               onClick={() => nonEngRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="hidden sm:inline-flex px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-white transition"
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-white transition"
             >
-              Non-engineering roles
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              Operations &amp; B2B
+            </button>
+            <button
               onClick={() => setShowSignInModal(true)}
-              className="px-5 py-2 rounded-full bg-amber-400 text-slate-950 font-extrabold hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition"
+              className="px-4 py-1.5 rounded-full bg-amber-400 text-[#0B1F3A] font-extrabold hover:bg-amber-300 transition"
             >
               {signedInUser ? `Hi, ${signedInUser.name.split(' ')[0]} ✓` : 'Sign in →'}
-            </motion.button>
+            </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* 2. HERO SECTION */}
-      <section className="relative py-16 md:py-24 px-6 overflow-hidden">
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[44rem] h-[24rem] bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#041322] to-transparent pointer-events-none" />
-
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-w-3xl mx-auto rounded-[2rem] overflow-hidden shadow-2xl border border-white/15"
-          >
-            <motion.img
-              initial={{ scale: 1.12 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 1.4, ease: 'easeOut' }}
-              src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80"
-              alt="Tourflo AC Commute"
-              className="w-full h-80 sm:h-[26rem] object-cover brightness-75"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#061D33]/95 via-black/35 to-transparent flex flex-col items-center justify-center p-8">
-              <motion.h1
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-                className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-[1.05] text-white drop-shadow-lg"
-              >
-                Build how Indian <br />
-                cities <span className="text-amber-400">get to work.</span>
-              </motion.h1>
-
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-                className="mt-8 flex flex-col items-center"
-              >
-                <span className="text-xs font-extrabold tracking-[0.28em] uppercase text-slate-300">
-                  SCROLL
-                </span>
-                <div className="w-0.5 h-7 bg-amber-400 mt-2 rounded-full" />
-              </motion.div>
-            </div>
-          </motion.div>
-
-          {/* Editorial Mission Copy */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={fadeUp}
-            className="max-w-3xl mx-auto text-left mt-16 space-y-6"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-[0.22em] text-amber-400">
-              <Sparkles size={15} /> CAREERS
+      {/* 2. BALANCED SPLIT HERO */}
+      <section className="pt-5 pb-9 sm:pt-6 sm:pb-10 px-4 sm:px-6 relative overflow-hidden border-b border-white/10">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-7 lg:gap-10 items-center relative z-10">
+          {/* Left Mission Copy */}
+          <div className="lg:col-span-7 space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-amber-400">
+              <Sparkles size={14} /> Careers at Tourflo
             </span>
-            <p className="text-xl sm:text-3xl font-semibold text-slate-100 leading-relaxed">
-              Tourflo runs the best daily home-to-office commute & outstation AC tour network across Indian metros, now at{' '}
-              <span className="text-amber-400 font-extrabold">20+ million bookings annually</span>. We’re solving a real-world problem that impacts millions every day. Join the team that builds the systems powering efficient operations and a great customer experience, at a fast-growing company shaping Indian urban mobility.
+
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]">
+              Build how Indian cities{' '}
+              <span className="text-amber-400">get to work.</span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              Tourflo runs India’s daily home-to-office commute &amp; outstation AC tour network across metros at{' '}
+              <span className="text-amber-400 font-extrabold">20+ million bookings annually</span>. Join the team building the systems powering urban mobility.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-3">
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
                 onClick={() => engRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-full text-base shadow-xl shadow-amber-400/20 transition"
+                className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm transition"
               >
-                Engineering roles
-              </motion.button>
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
+                Engineering Roles
+              </button>
+              <button
                 onClick={() => nonEngRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-full text-base shadow-xl shadow-amber-400/20 transition"
+                className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm transition"
               >
-                Non-engineering roles
-              </motion.button>
+                Non-Engineering Roles
+              </button>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Right Compact Fleet Visual Card */}
+          <div className="lg:col-span-5">
+            <div className="relative rounded-3xl overflow-hidden shadow-xl border border-white/15 h-56 sm:h-68">
+              <img
+                src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1000&q=80"
+                alt="Tourflo AC Commute"
+                className="w-full h-full object-cover brightness-80"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3A] via-transparent to-transparent p-5 flex flex-col justify-end">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
+                  Mumbai · Delhi NCR · Kolkata · Hyderabad
+                </span>
+                <p className="text-sm font-bold text-white mt-0.5">
+                  Lean team · High ownership · Real-world scale
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 3. WHY TOURFLO (01 - 04) */}
-      <section className="bg-white text-[#0B1F3A] py-24 px-6">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.25 }}
-            variants={fadeUp}
-            className="max-w-3xl mb-16"
-          >
-            <span className="text-sm font-extrabold uppercase tracking-widest text-amber-600">
+      <section className="bg-white text-[#0B1F3A] py-10 sm:py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-7">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
               Why Tourflo
             </span>
-            <h2 className="text-4xl sm:text-6xl font-extrabold mt-2 tracking-tight leading-[1.08]">
+            <h2 className="text-2xl sm:text-4xl font-black mt-1 tracking-tight">
               Lean team. Real systems. Things that move.
             </h2>
-            <p className="text-slate-600 text-lg sm:text-xl mt-5 leading-relaxed">
-              We're a strong, lean team for the scale we run. You own things end to end, not a slice. What you do isn't a report nobody reads: it's the app people open before their commute, the buses that show up on time, the payments that have to be exactly right.
+            <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
+              You own things end to end—the app people open before their commute, the buses that show up on time, and the payments that have to be right.
             </p>
-          </motion.div>
+          </div>
 
-          <div className="grid md:grid-cols-2 gap-7">
-            {WHY_TOURFLO.map((item, idx) => (
-              <motion.div
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {WHY_TOURFLO.map((item) => (
+              <div
                 key={item.num}
-                custom={idx}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                variants={fadeUp}
-                whileHover={{ y: -6 }}
-                className="p-9 rounded-[2rem] bg-[#F7F7F5] border border-slate-200/80 hover:border-amber-400 hover:shadow-xl transition-all"
+                className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 hover:border-amber-400 transition"
               >
-                <span className="text-sm font-black text-amber-600 tracking-wider">{item.num}</span>
-                <h3 className="text-2xl font-extrabold text-[#0B1F3A] mt-3 leading-snug">{item.title}</h3>
-                <p className="text-base text-slate-600 mt-3 leading-relaxed">{item.desc}</p>
-              </motion.div>
+                <span className="text-xs font-black text-amber-600">{item.num}</span>
+                <h3 className="text-base font-extrabold text-[#0B1F3A] mt-2 leading-snug">{item.title}</h3>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* 4. LIFE AT TOURFLO GALLERY */}
-      <section className="bg-[#061D33] text-white py-24 px-6 border-y border-white/10">
-        <div className="max-w-6xl mx-auto">
-          <motion.p
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            className="text-slate-200 text-xl sm:text-2xl max-w-4xl mb-12 leading-relaxed font-medium"
-          >
-            The floor on a normal weekday, and life off it: cricket, Holi, Women's Day. No staging. Scroll to set the pace,{' '}
-            <span className="text-amber-400 font-extrabold">move the cursor to bring colour back, click a photo to enlarge.</span>
-          </motion.p>
+      <section className="bg-[#0B1F3A] text-white py-10 sm:py-12 px-4 sm:px-6 border-y border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-slate-200 text-sm sm:text-base max-w-3xl mb-6 leading-relaxed font-medium">
+            The floor on a normal weekday, and life off it: cricket, Holi, Women&apos;s Day.{' '}
+            <span className="text-amber-400 font-extrabold">Hover for colour, click a photo to enlarge.</span>
+          </p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CULTURE_PHOTOS.map((photo, idx) => (
-              <motion.div
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {CULTURE_PHOTOS.map((photo) => (
+              <div
                 key={photo.id}
-                custom={idx}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                whileHover={{ y: -8, scale: 1.02 }}
                 onClick={() => setEnlargedPhoto(photo)}
-                className="group cursor-pointer relative rounded-3xl overflow-hidden border border-white/15 bg-slate-900 h-80 shadow-xl"
+                className="group cursor-pointer relative rounded-2xl overflow-hidden border border-white/15 bg-slate-900 h-56 shadow-md"
               >
                 <img
                   src={photo.url}
                   alt={photo.tag}
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-110"
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent p-6 flex flex-col justify-between">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent p-4 flex flex-col justify-between">
                   <div className="flex justify-between items-center">
-                    <span className="bg-black/65 backdrop-blur text-amber-400 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <span className="bg-black/65 backdrop-blur text-amber-400 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
                       {photo.tag}
                     </span>
-                    <Maximize2 size={17} className="text-white/70 group-hover:text-amber-400 transition" />
+                    <Maximize2 size={15} className="text-white/75 group-hover:text-amber-400 transition" />
                   </div>
-                  <p className="text-sm text-slate-100 font-semibold leading-snug">
+                  <p className="text-xs text-slate-100 font-semibold leading-snug">
                     {photo.caption}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* 5. OPEN ROLES TRACKS + HOW WE HIRE */}
-      <section className="bg-white text-[#0B1F3A] py-24 px-6">
-        <div className="max-w-6xl mx-auto space-y-24">
+      <section className="bg-white text-[#0B1F3A] py-10 sm:py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-12">
+          {/* 2 Track Cards */}
           <div>
-            <span className="text-sm font-extrabold uppercase tracking-widest text-amber-600">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
               Open roles
             </span>
-            <h2 className="text-4xl sm:text-6xl font-extrabold mt-2 tracking-tight">
-              Where you'd come in.
+            <h2 className="text-2xl sm:text-4xl font-black mt-1 tracking-tight">
+              Where you&apos;d come in.
             </h2>
 
-            <div className="grid md:grid-cols-2 gap-8 mt-10">
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="p-9 rounded-[2rem] bg-[#061D33] text-white flex flex-col justify-between shadow-xl"
-              >
+            <div className="grid md:grid-cols-2 gap-5 mt-6">
+              <div className="p-6 rounded-3xl bg-[#0B1F3A] text-white flex flex-col justify-between gap-5">
                 <div>
-                  <Terminal className="text-amber-400 mb-5" size={32} />
-                  <h3 className="text-3xl font-extrabold">Engineering & AI</h3>
-                  <p className="text-base text-slate-300 mt-3 leading-relaxed">
-                    Build the app, the pipelines, and the systems behind every ride. You'll apply with your coding agent.
+                  <Terminal className="text-amber-400 mb-3" size={26} />
+                  <h3 className="text-xl sm:text-2xl font-extrabold">Engineering &amp; AI</h3>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                    Build the app, the pipelines, and the systems behind every ride. Apply directly with your coding agent.
                   </p>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                <button
                   onClick={() => engRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                  className="mt-8 self-start bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition inline-flex items-center gap-2"
+                  className="self-start bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-2"
                 >
                   <span>See engineering roles</span>
-                  <ArrowRight size={16} />
-                </motion.button>
-              </motion.div>
+                  <ArrowRight size={14} />
+                </button>
+              </div>
 
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="p-9 rounded-[2rem] bg-[#F7F7F5] border border-slate-200 flex flex-col justify-between"
-              >
+              <div className="p-6 rounded-3xl bg-[#F8FAFC] border border-slate-200 flex flex-col justify-between gap-5">
                 <div>
-                  <Briefcase className="text-[#0B1F3A] mb-5" size={32} />
-                  <h3 className="text-3xl font-extrabold text-[#0B1F3A]">Non-engineering roles</h3>
-                  <p className="text-base text-slate-600 mt-3 leading-relaxed">
-                    Corporate B2B, Operations, Customer Support, Marketing, Finance and HR, on our careers portal.
+                  <Briefcase className="text-[#0B1F3A] mb-3" size={26} />
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A]">Non-engineering roles</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                    Corporate B2B, Ground Operations, Customer Support, Marketing, Finance &amp; HR across metros.
                   </p>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                <button
                   onClick={() => nonEngRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                  className="mt-8 self-start bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold px-6 py-3.5 rounded-xl text-sm transition inline-flex items-center gap-2"
+                  className="self-start bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-2"
                 >
-                  <span>View roles on Tourflo Portal</span>
-                  <ArrowRight size={16} />
-                </motion.button>
-              </motion.div>
+                  <span>View operations &amp; B2B roles</span>
+                  <ArrowRight size={14} />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* How We Hire */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeUp}
-            className="bg-[#F7F7F5] rounded-[2.5rem] border border-slate-200 p-8 md:p-14"
-          >
+          {/* How We Hire (MCP Workflow) */}
+          <div className="bg-[#F8FAFC] rounded-3xl border border-slate-200 p-6 sm:p-8">
             <div className="max-w-3xl">
-              <span className="text-sm font-extrabold uppercase tracking-widest text-amber-600">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
                 How we hire
               </span>
-              <h2 className="text-4xl sm:text-5xl font-extrabold mt-2 tracking-tight">
-                Apply with your agent.
+              <h2 className="text-2xl sm:text-3xl font-black mt-1 tracking-tight">
+                Apply with your coding agent.
               </h2>
-              <p className="text-slate-600 text-base sm:text-lg mt-4 leading-relaxed">
-                The way you drive your coding agent is the signal, so that's how you apply. Sign in, point your agent at our MCP server, and it fills your profile, attaches your resume, and completes a real take-home: the kind of problem you'd actually see here. We read the result and the session log.
+              <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
+                Sign in, point your agent at our MCP server, and complete a real Tourflo-shaped take-home problem. We review both the code and your workflow.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6 mt-10">
+            <div className="grid md:grid-cols-3 gap-4 mt-6">
               {[
                 {
                   step: '01',
                   title: 'Sign in',
-                  desc: 'LinkedIn or GitHub. We use it to prefill your Tour & Travel candidate profile. Nothing gets posted on your behalf.',
+                  desc: 'GitHub or LinkedIn to prefill your Tourflo candidate profile.',
                 },
                 {
                   step: '02',
-                  title: 'Point your agent at our MCP',
-                  desc: 'Claude Code, Cursor, or Claude Desktop. Your agent handles profile, resume, and the assignment through our tools.',
+                  title: 'Connect agent to MCP',
+                  desc: 'Claude Code, Cursor, or Claude Desktop handles profile & assignment tools.',
                 },
                 {
                   step: '03',
                   title: 'Solve a real assignment',
-                  desc: 'A genuine Tourflo-shaped problem, solved the way you actually work. Graded on the result and the trajectory.',
+                  desc: 'A genuine Tourflo mobility problem solved the way you actually work.',
                 },
-              ].map((s, idx) => (
-                <motion.div
+              ].map((s) => (
+                <div
                   key={s.step}
-                  custom={idx}
-                  variants={fadeUp}
-                  whileHover={{ y: -4 }}
-                  className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm"
+                  className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
                 >
-                  <span className="inline-block bg-amber-400 text-slate-950 text-sm font-black px-3 py-1 rounded-full">
+                  <span className="inline-block bg-amber-400 text-[#0B1F3A] text-xs font-black px-2.5 py-0.5 rounded-full">
                     {s.step}
                   </span>
-                  <h3 className="text-xl font-extrabold mt-4">{s.title}</h3>
-                  <p className="text-sm text-slate-600 mt-2.5 leading-relaxed">{s.desc}</p>
-                </motion.div>
+                  <h3 className="text-base font-extrabold mt-3">{s.title}</h3>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{s.desc}</p>
+                </div>
               ))}
             </div>
 
-            <div className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-sm font-extrabold text-slate-800">
-                No take-home theatre. No “prove you didn't use AI.” Just the work, done the way this team does it.
+            <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs font-extrabold text-slate-700">
+                No take-home theatre. Just real engineering done the way our team ships.
               </p>
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
+              <button
                 onClick={() => setShowSignInModal(true)}
-                className="bg-[#0B1F3A] text-amber-400 font-extrabold px-7 py-3.5 rounded-xl text-sm self-start shadow-md"
+                className="bg-[#0B1F3A] text-amber-400 font-extrabold px-5 py-2.5 rounded-xl text-xs self-start"
               >
-                Sign in & Start Assignment →
-              </motion.button>
+                Sign in &amp; Start Assignment →
+              </button>
             </div>
-          </motion.div>
+          </div>
 
           {/* 6. OPEN ENGINEERING ROLES */}
-          <div ref={engRef} className="scroll-mt-36">
-            <span className="text-sm font-extrabold uppercase tracking-widest text-amber-600">
+          <div ref={engRef} className="scroll-mt-32">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
               Engineering
             </span>
-            <h2 className="text-4xl sm:text-5xl font-extrabold mt-1 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black mt-0.5">
               Open engineering roles.
             </h2>
-            <p className="text-base text-slate-500 mt-2">
-              All roles are full-time and on-site in Mumbai. Pick one to see the brief.
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Full-time &amp; on-site in Mumbai. Select a role to view the brief.
             </p>
 
-            <div className="grid lg:grid-cols-12 gap-7 mt-10">
-              <div className="lg:col-span-5 space-y-3.5">
+            <div className="grid lg:grid-cols-12 gap-6 mt-6">
+              <div className="lg:col-span-5 space-y-2.5">
                 {ENGINEERING_ROLES.map((role) => {
                   const active = selectedRole.id === role.id;
                   return (
-                    <motion.button
+                    <button
                       key={role.id}
-                      whileHover={{ x: 4 }}
                       onClick={() => setSelectedRole(role)}
-                      className={`w-full text-left p-6 rounded-2xl border-2 transition ${
-                        active
-                          ? 'bg-[#061D33] text-white border-[#061D33] shadow-xl'
+                      className={`w-full text-left p-4 rounded-2xl border-2 transition ${active
+                          ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-md'
                           : 'bg-white border-slate-200 hover:border-amber-400'
-                      }`}
+                        }`}
                     >
-                      <span className="text-xs font-extrabold uppercase text-amber-500 tracking-wider">
+                      <span className="text-[10px] font-extrabold uppercase text-amber-500 tracking-wider">
                         {role.team}
                       </span>
-                      <h3 className="text-lg font-extrabold mt-1.5">{role.title}</h3>
-                      <p className="text-sm opacity-75 mt-1">{role.location}</p>
-                    </motion.button>
+                      <h3 className="text-sm sm:text-base font-extrabold mt-1">{role.title}</h3>
+                      <p className="text-xs opacity-75 mt-0.5">{role.location}</p>
+                    </button>
                   );
                 })}
               </div>
@@ -567,47 +475,45 @@ export default function CareersPage() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={selectedRole.id}
-                    initial={{ opacity: 0, x: 18 }}
+                    initial={{ opacity: 0, x: 12 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -18 }}
-                    transition={{ duration: 0.25 }}
-                    className="bg-[#F7F7F5] rounded-[2rem] border border-slate-200 p-8 sm:p-10 flex flex-col justify-between h-full"
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2 }}
+                    className="bg-[#F8FAFC] rounded-3xl border border-slate-200 p-6 sm:p-7 flex flex-col justify-between h-full"
                   >
                     <div>
-                      <span className="text-xs font-extrabold bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full">
+                      <span className="text-[11px] font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
                         {selectedRole.location}
                       </span>
-                      <h3 className="text-2xl sm:text-3xl font-extrabold mt-4">{selectedRole.title}</h3>
-                      <p className="text-base text-slate-600 mt-3.5 leading-relaxed">{selectedRole.brief}</p>
+                      <h3 className="text-xl sm:text-2xl font-extrabold mt-3">{selectedRole.title}</h3>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">{selectedRole.brief}</p>
 
-                      <div className="mt-6 p-5 rounded-2xl bg-white border border-slate-200">
-                        <p className="text-xs font-extrabold uppercase text-slate-400 tracking-wider">
+                      <div className="mt-4 p-4 rounded-2xl bg-white border border-slate-200">
+                        <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">
                           Take-Home MCP Problem Preview
                         </p>
-                        <p className="text-sm font-bold text-[#0B1F3A] mt-1.5">
+                        <p className="text-xs sm:text-sm font-bold text-[#0B1F3A] mt-1">
                           {selectedRole.assignment}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-3.5">
-                      <motion.button
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
+                    <div className="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
+                      <button
                         onClick={() => {
                           setDomainTrack('Engineering & AI');
                           setShowSignInModal(true);
                         }}
-                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-sm transition"
+                        className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-2.5 rounded-xl text-xs transition"
                       >
                         Sign in to Apply
-                      </motion.button>
+                      </button>
                       <button
                         onClick={handleCopyMcp}
-                        className="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-800 font-bold px-5 py-3.5 rounded-xl text-sm hover:bg-slate-100 transition"
+                        className="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs hover:bg-slate-100 transition"
                       >
-                        <Copy size={15} />
-                        <span>{copiedMcp ? 'MCP Command Copied!' : 'Copy MCP Server Command'}</span>
+                        <Copy size={14} />
+                        <span>{copiedMcp ? 'MCP Command Copied!' : 'Copy MCP Command'}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -617,22 +523,21 @@ export default function CareersPage() {
           </div>
 
           {/* Non-Engineering Roles */}
-          <div ref={nonEngRef} className="scroll-mt-36 pt-10 border-t border-slate-200">
-            <h3 className="text-3xl font-extrabold text-[#0B1F3A] mb-8">
-              Tour & Travel Operations, B2B & Support Roles
+          <div ref={nonEngRef} className="scroll-mt-32 pt-8 border-t border-slate-200">
+            <h3 className="text-xl sm:text-2xl font-black text-[#0B1F3A] mb-5">
+              Tour &amp; Travel Operations, B2B &amp; Support Roles
             </h3>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-3 gap-4">
               {NON_ENG_ROLES.map((r) => (
-                <motion.div
+                <div
                   key={r.id}
-                  whileHover={{ y: -5 }}
-                  className="p-7 rounded-3xl border border-slate-200 bg-white flex flex-col justify-between shadow-sm hover:border-amber-400 transition"
+                  className="p-5 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between shadow-sm hover:border-amber-400 transition"
                 >
                   <div>
-                    <span className="text-xs font-extrabold uppercase text-amber-600">{r.team}</span>
-                    <h4 className="text-xl font-extrabold mt-2">{r.title}</h4>
-                    <p className="text-sm text-slate-500 mt-1.5">{r.location}</p>
-                    <p className="text-sm text-slate-600 mt-3.5 leading-relaxed">{r.brief}</p>
+                    <span className="text-[10px] font-extrabold uppercase text-amber-600">{r.team}</span>
+                    <h4 className="text-base sm:text-lg font-extrabold mt-1.5">{r.title}</h4>
+                    <p className="text-xs text-slate-500 mt-1">{r.location}</p>
+                    <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">{r.brief}</p>
                   </div>
                   <button
                     onClick={() => {
@@ -640,11 +545,11 @@ export default function CareersPage() {
                       setDomainTrack('Tour & Fleet Ops');
                       setShowSignInModal(true);
                     }}
-                    className="mt-6 self-start text-sm font-extrabold text-[#0B1F3A] underline hover:text-amber-600"
+                    className="mt-4 self-start text-xs font-extrabold text-[#0B1F3A] underline hover:text-amber-600"
                   >
-                    Sign in & Apply →
+                    Sign in &amp; Apply →
                   </button>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -652,38 +557,38 @@ export default function CareersPage() {
       </section>
 
       {/* 7. CAREERS FOOTER */}
-      <footer className="bg-[#041322] text-slate-300 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-16">
-          <div className="flex flex-col md:flex-row md:items-center justify-between pb-10 border-b border-white/10 gap-4">
+      <footer className="bg-[#08172B] text-slate-300 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between pb-7 border-b border-white/10 gap-4">
             <div>
-              <Link to="/routes" className="text-3xl font-extrabold tracking-tight text-white">
+              <Link to="/routes" className="text-2xl font-extrabold tracking-tight text-white">
                 tour<span className="text-amber-400">flo</span>
               </Link>
-              <p className="text-base font-bold text-white mt-2">
-                The daily home-to-office commute & tour network.
+              <p className="text-xs sm:text-sm font-bold text-white mt-1">
+                The daily home-to-office commute &amp; tour network.
               </p>
-              <p className="text-sm text-amber-400 font-semibold mt-1">
+              <p className="text-xs text-amber-400 font-semibold mt-0.5">
                 Mumbai · Delhi NCR · Kolkata · Hyderabad
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/routes"
-                className="bg-amber-400 text-slate-950 text-sm font-extrabold px-6 py-3 rounded-full"
+                className="bg-amber-400 text-[#0B1F3A] text-xs font-extrabold px-5 py-2.5 rounded-full"
               >
                 Download the app
               </Link>
-              <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-4 py-2.5 rounded-full text-sm font-bold text-emerald-400">
-                <ShieldCheck size={16} /> ISO 27001:2022 Certified
+              <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-3.5 py-2 rounded-full text-xs font-bold text-emerald-400">
+                <ShieldCheck size={14} /> ISO 27001:2022 Certified
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 py-12 text-sm">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 py-8 text-xs">
             <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider text-xs mb-4">Support</h4>
-              <ul className="space-y-3 text-slate-400 font-medium">
+              <h4 className="text-white font-extrabold uppercase tracking-wider mb-3">Support</h4>
+              <ul className="space-y-2 text-slate-400 font-medium">
                 <li><Link to="/corporate" className="hover:text-amber-400">Contact Us</Link></li>
                 <li><Link to="/how-it-works" className="hover:text-amber-400">Customer Guidelines</Link></li>
                 <li><Link to="/how-it-works" className="hover:text-amber-400">FAQs</Link></li>
@@ -692,34 +597,34 @@ export default function CareersPage() {
             </div>
 
             <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider text-xs mb-4">Company</h4>
-              <ul className="space-y-3 text-slate-400 font-medium">
+              <h4 className="text-white font-extrabold uppercase tracking-wider mb-3">Company</h4>
+              <ul className="space-y-2 text-slate-400 font-medium">
                 <li><Link to="/careers" className="hover:text-amber-400">Careers</Link></li>
                 <li><Link to="/how-it-works" className="hover:text-amber-400">Privacy Policy</Link></li>
-                <li><Link to="/how-it-works" className="hover:text-amber-400">Refunds & Cancellation</Link></li>
+                <li><Link to="/how-it-works" className="hover:text-amber-400">Refunds &amp; Cancellation</Link></li>
                 <li><Link to="/corporate-pass" className="hover:text-amber-400">Subscription Policy</Link></li>
-                <li><Link to="/how-it-works" className="hover:text-amber-400">Terms & Conditions</Link></li>
+                <li><Link to="/how-it-works" className="hover:text-amber-400">Terms &amp; Conditions</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-white font-extrabold uppercase tracking-wider text-xs mb-4">Tourflo Mobility</h4>
-              <ul className="space-y-3 text-slate-400 font-medium">
+              <h4 className="text-white font-extrabold uppercase tracking-wider mb-3">Tourflo Mobility</h4>
+              <ul className="space-y-2 text-slate-400 font-medium">
                 <li><Link to="/routes" className="hover:text-amber-400">Available AC Bus Routes</Link></li>
-                <li><Link to="/rentals" className="hover:text-amber-400">Bus & Outstation Rentals</Link></li>
+                <li><Link to="/rentals" className="hover:text-amber-400">Bus &amp; Outstation Rentals</Link></li>
                 <li><Link to="/luxe-cabs" className="hover:text-amber-400">LUXE Cabs</Link></li>
                 <li><Link to="/corporate" className="hover:text-amber-400">Tourflo Corporate</Link></li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-white/10 text-sm text-slate-500">
+          <div className="pt-6 border-t border-white/10 text-xs text-slate-500">
             © 2026 Tourflo. All rights reserved.
           </div>
         </div>
       </footer>
 
-      {/* SIGN IN MODAL (Tour & Travel Candidate Profile) */}
+      {/* SIGN IN MODAL */}
       <AnimatePresence>
         {showSignInModal && (
           <motion.div
@@ -729,31 +634,30 @@ export default function CareersPage() {
             className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 16 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-              className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-8 shadow-2xl my-6"
+              exit={{ scale: 0.94, opacity: 0, y: 16 }}
+              className="bg-white text-[#0B1F3A] rounded-2xl max-w-lg w-full p-6 shadow-2xl my-4"
             >
-              <div className="flex justify-between items-start border-b pb-4">
+              <div className="flex justify-between items-start border-b pb-3">
                 <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
-                    <Bus size={13} /> Tourflo Careers & Mobility Portal
+                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                    <Bus size={12} /> Tourflo Careers Portal
                   </span>
-                  <h3 className="text-2xl font-extrabold mt-2">Sign in to Tourflo Careers</h3>
-                  <p className="text-sm text-slate-500 mt-0.5">
-                    Complete your Tour & Travel candidate profile to unlock MCP assignment & priority interviews.
+                  <h3 className="text-lg font-extrabold mt-1">Sign in to Tourflo Careers</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Complete your candidate profile to unlock MCP assignment &amp; interviews.
                   </p>
                 </div>
-                <button onClick={() => setShowSignInModal(false)} className="p-2 hover:bg-slate-100 rounded-full">
-                  <X size={20} />
+                <button onClick={() => setShowSignInModal(false)} className="p-1.5 hover:bg-slate-100 rounded-full">
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 mt-5">
+              <div className="grid grid-cols-2 gap-2.5 mt-4">
                 {[
-                  { id: 'GitHub', icon: Code2, label: 'Continue with GitHub' },
-                  { id: 'LinkedIn', icon: Globe, label: 'Continue with LinkedIn' },
+                  { id: 'GitHub', icon: Code2, label: 'GitHub' },
+                  { id: 'LinkedIn', icon: Globe, label: 'LinkedIn' },
                 ].map((p) => {
                   const Icon = p.icon;
                   const active = authProvider === p.id;
@@ -762,78 +666,77 @@ export default function CareersPage() {
                       key={p.id}
                       type="button"
                       onClick={() => setAuthProvider(p.id)}
-                      className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border text-sm font-extrabold transition ${
-                        active
-                          ? 'bg-[#061D33] text-white border-[#061D33]'
+                      className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition ${active
+                          ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
                           : 'bg-slate-50 text-slate-700 border-slate-200'
-                      }`}
+                        }`}
                     >
-                      <Icon size={16} />
-                      <span>{p.label}</span>
+                      <Icon size={15} />
+                      <span>Continue with {p.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <form onSubmit={handleSignInSubmit} className="mt-5 space-y-3.5">
-                <div className="grid sm:grid-cols-2 gap-3">
+              <form onSubmit={handleSignInSubmit} className="mt-4 space-y-3">
+                <div className="grid sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Full Name</label>
+                    <label className="text-[11px] font-bold text-slate-500 block mb-1">Full Name</label>
                     <input
                       type="text"
                       required
                       placeholder="Enter your name"
                       value={candidateName}
                       onChange={(e) => setCandidateName(e.target.value)}
-                      className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Mobile Number</label>
+                    <label className="text-[11px] font-bold text-slate-500 block mb-1">Mobile Number</label>
                     <input
                       type="tel"
                       required
                       placeholder="9876543210"
                       value={candidatePhone}
                       onChange={(e) => setCandidatePhone(e.target.value)}
-                      className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-500 block mb-1">Email Address</label>
+                  <label className="text-[11px] font-bold text-slate-500 block mb-1">Email Address</label>
                   <input
                     type="email"
                     required
                     placeholder="you@domain.com"
                     value={candidateEmail}
                     onChange={(e) => setCandidateEmail(e.target.value)}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                   />
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Department</label>
+                    <label className="text-[10px] font-bold text-slate-500 block mb-1">Department</label>
                     <select
                       value={domainTrack}
                       onChange={(e) => setDomainTrack(e.target.value)}
-                      className="w-full px-3 py-3 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                      className="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
                     >
-                      <option>Engineering & AI</option>
-                      <option>Tour & Fleet Ops</option>
+                      <option>Engineering &amp; AI</option>
+                      <option>Tour &amp; Fleet Ops</option>
                       <option>Corporate B2B</option>
-                      <option>LUXE Cabs & Rentals</option>
+                      <option>LUXE Cabs &amp; Rentals</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Base City</label>
+                    <label className="text-[10px] font-bold text-slate-500 block mb-1">Base City</label>
                     <select
                       value={preferredCity}
                       onChange={(e) => setPreferredCity(e.target.value)}
-                      className="w-full px-3 py-3 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                      className="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
                     >
                       <option>Mumbai</option>
                       <option>Delhi NCR</option>
@@ -843,11 +746,11 @@ export default function CareersPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-500 block mb-1">Experience</label>
+                    <label className="text-[10px] font-bold text-slate-500 block mb-1">Experience</label>
                     <select
                       value={experienceYears}
                       onChange={(e) => setExperienceYears(e.target.value)}
-                      className="w-full px-3 py-3 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                      className="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
                     >
                       <option>Fresher / 0–1 Yr</option>
                       <option>1–3 Years</option>
@@ -858,24 +761,24 @@ export default function CareersPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-500 block mb-1">
-                    Tour & Travel / Mobility Experience or GitHub/Portfolio Link
+                  <label className="text-[11px] font-bold text-slate-500 block mb-1">
+                    Mobility Experience or GitHub/Portfolio Link
                   </label>
                   <textarea
                     rows="2"
                     required
-                    placeholder="e.g. Built Spring Boot + React travel booking systems / Managed 50+ AC fleet routes..."
+                    placeholder="e.g. Built Spring Boot + React travel booking systems..."
                     value={travelMobilityExp}
                     onChange={(e) => setTravelMobilityExp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-4 rounded-xl text-base transition"
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3 rounded-xl text-xs sm:text-sm transition"
                 >
-                  Sign in & Submit Tourflo Profile
+                  Sign in &amp; Submit Tourflo Profile
                 </button>
               </form>
             </motion.div>
@@ -894,21 +797,21 @@ export default function CareersPage() {
             className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.92, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-white/15 shadow-2xl"
+              className="max-w-2xl w-full bg-slate-900 rounded-2xl overflow-hidden border border-white/15 shadow-2xl"
             >
-              <img src={enlargedPhoto.url} alt={enlargedPhoto.tag} className="w-full max-h-[70vh] object-cover" />
-              <div className="p-6 flex items-center justify-between">
+              <img src={enlargedPhoto.url} alt={enlargedPhoto.tag} className="w-full max-h-[65vh] object-cover" />
+              <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-sm font-extrabold text-amber-400">{enlargedPhoto.tag}</span>
-                  <p className="text-base text-white mt-1">{enlargedPhoto.caption}</p>
+                  <span className="text-xs font-extrabold text-amber-400">{enlargedPhoto.tag}</span>
+                  <p className="text-xs sm:text-sm text-white mt-0.5">{enlargedPhoto.caption}</p>
                 </div>
                 <button
                   onClick={() => setEnlargedPhoto(null)}
-                  className="px-5 py-2.5 rounded-full bg-white/10 text-sm font-bold hover:bg-white/20"
+                  className="px-4 py-2 rounded-full bg-white/10 text-xs font-bold hover:bg-white/20 shrink-0"
                 >
                   Close
                 </button>

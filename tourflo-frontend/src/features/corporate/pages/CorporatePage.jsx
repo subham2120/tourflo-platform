@@ -163,71 +163,93 @@ export default function CorporatePage() {
   const currentInd = INDUSTRIES[activeIndustry];
 
   return (
-    <div className="bg-[#F8F8F6] text-[#0B1F3A]">
-      {/* 1. ENTERPRISE HERO SECTION */}
-      <section className="bg-[#0B1F3A] text-white pt-16 pb-24 px-6 relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-[34rem] h-[34rem] bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="bg-[#F8FAFC] text-[#0B1F3A] overflow-x-hidden">
+      {/* 1. COMPACT BALANCED SPLIT HERO (No empty right side, mobile-ready) */}
+      <section className="bg-[#0B1F3A] text-white pt-6 pb-10 px-4 sm:px-6 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-7 items-center relative z-10">
+          {/* Left Copy */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-amber-400 text-[#0B1F3A] text-[11px] font-extrabold px-3 py-1 rounded-full">
+                India’s #1 employee transport provider
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white/10 text-emerald-300 border border-white/15 text-[11px] font-bold px-3 py-1 rounded-full">
+                <ShieldCheck size={13} /> ISO 27001:2022 Certified
+              </span>
+            </div>
 
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-1 rounded-full">
-              India’s #1 employee transport provider
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-white/10 text-emerald-300 border border-white/15 text-xs font-bold px-3.5 py-1 rounded-full">
-              <ShieldCheck size={14} /> ISO 27001:2022 Certified
-            </span>
-          </div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.06] max-w-4xl"
-          >
-            Transforming Employee Transport, <br />
-            <span className="text-amber-400">One Ride at a Time.</span>
-          </motion.h1>
-
-          <p className="text-slate-300 text-lg md:text-xl max-w-2xl mt-6 leading-relaxed">
-            Tech-powered mobility solutions that you and your team can rely on.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => scrollToForm('Dedicated Buses For Company')}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-8 py-4 rounded-2xl text-sm shadow-xl shadow-amber-400/20 transition inline-flex items-center gap-2"
+            <motion.h1
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08]"
             >
-              <span>Request A Quote</span>
-              <ArrowRight size={18} />
-            </button>
+              Transforming Employee Transport,{' '}
+              <span className="text-amber-400 block sm:inline">One Ride at a Time.</span>
+            </motion.h1>
+
+            <p className="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+              Tech-powered mobility solutions that you and your team can rely on.
+            </p>
+
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => scrollToForm('Dedicated Buses For Company')}
+                className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-400/20 transition inline-flex items-center gap-2"
+              >
+                <span>Request A Quote</span>
+                <ArrowRight size={16} />
+              </button>
+              <Link
+                to="/corporate-pass"
+                className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm transition"
+              >
+                Explore Corporate Pass
+              </Link>
+            </div>
           </div>
 
-          {/* 3 Key Hero Stats */}
-          <div className="mt-14 pt-8 border-t border-white/10 grid grid-cols-3 max-w-xl gap-6">
-            <div>
-              <p className="text-2xl sm:text-3xl font-black text-white">1000+ vehicles</p>
-              <p className="text-xs text-slate-400 mt-0.5">Owned & partner AC fleet</p>
+          {/* Right Compact Enterprise Stats & Quick Desk Card */}
+          <div className="lg:col-span-5 bg-white/5 border border-white/15 rounded-2xl p-5 space-y-4">
+            <div className="grid grid-cols-3 gap-2.5 text-center sm:text-left">
+              <div className="bg-white/5 p-3 rounded-xl border border-white/10">
+                <p className="text-base sm:text-xl font-black text-white">1000+</p>
+                <p className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">AC Vehicles</p>
+              </div>
+              <div className="bg-white/5 p-3 rounded-xl border border-white/10">
+                <p className="text-base sm:text-xl font-black text-amber-400">Pan India</p>
+                <p className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">IT &amp; Industrial</p>
+              </div>
+              <div className="bg-white/5 p-3 rounded-xl border border-white/10">
+                <p className="text-base sm:text-xl font-black text-emerald-400">4.8 / 5</p>
+                <p className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Rider Rating</p>
+              </div>
             </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-black text-amber-400">Pan India</p>
-              <p className="text-xs text-slate-400 mt-0.5">Major IT & industrial hubs</p>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-black text-emerald-400">4.8/5 Rating</p>
-              <p className="text-xs text-slate-400 mt-0.5">Across corporate riders</p>
+
+            <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <p className="font-extrabold text-white">24/7 Enterprise Control Room</p>
+                <p className="text-[11px] text-slate-400">99.99% uptime with 2% standby fleet</p>
+              </div>
+              <a
+                href="tel:02248900198"
+                className="bg-amber-400 text-[#0B1F3A] font-extrabold px-3 py-1.5 rounded-lg text-[11px] shrink-0"
+              >
+                022-48900198
+              </a>
             </div>
           </div>
         </div>
       </section>
 
       {/* 2. TRUSTED BY LOGOS STRIP */}
-      <section className="bg-white border-b border-slate-200/80 py-10 px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-6">
+      <section className="bg-white border-b border-slate-200/80 py-6 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto text-center">
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 mb-4">
             Trusted by the biggest names in the business
           </p>
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-black text-slate-500">
+          <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4 text-xs font-black text-slate-500">
             {['TCS', 'INFOSYS', 'DELOITTE', 'KPMG', 'ACCENTURE', 'CAPGEMINI', 'HDFC BANK'].map((brand) => (
-              <span key={brand} className="px-5 py-2.5 bg-[#F8F8F6] rounded-xl border border-slate-200/70">
+              <span key={brand} className="px-4 py-2 bg-[#F8FAFC] rounded-xl border border-slate-200/70">
                 {brand}
               </span>
             ))}
@@ -236,18 +258,18 @@ export default function CorporatePage() {
       </section>
 
       {/* 3. TRANSPORT SOLUTIONS FOR EVERY TYPE OF INDUSTRY */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] tracking-tight">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="max-w-2xl mb-6">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] tracking-tight">
             Transport solutions for every type of industry
           </h2>
-          <p className="text-slate-600 mt-3 text-base">
+          <p className="text-slate-600 mt-1 text-xs sm:text-sm">
             Comprehensive transport for diverse industries and needs.
           </p>
         </div>
 
         {/* 4 Industry Tabs */}
-        <div className="flex flex-wrap gap-2.5 mb-8">
+        <div className="flex flex-wrap gap-2 mb-6">
           {[
             { id: 'Corporate', icon: Building2 },
             { id: 'Factories', icon: Factory },
@@ -260,13 +282,13 @@ export default function CorporatePage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveIndustry(tab.id)}
-                className={`inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold transition ${
                   active
-                    ? 'bg-[#0B1F3A] text-amber-400 shadow-md'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300'
+                    ? 'bg-[#0B1F3A] text-amber-400 shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={14} />
                 <span>{tab.id}</span>
               </button>
             );
@@ -277,44 +299,44 @@ export default function CorporatePage() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeIndustry}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.22 }}
-            className="bg-white rounded-[2.5rem] border border-slate-200/90 p-8 md:p-12 shadow-sm grid lg:grid-cols-12 gap-8 items-center"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-sm grid lg:grid-cols-12 gap-6 items-center"
           >
-            <div className="lg:col-span-7 space-y-4">
-              <span className="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3.5 py-1 rounded-full">
+            <div className="lg:col-span-7 space-y-3">
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
                 {currentInd.tag}
               </span>
-              <h3 className="text-2xl md:text-4xl font-extrabold text-[#0B1F3A]">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A]">
                 {currentInd.title}
               </h3>
-              <p className="text-slate-600 text-base leading-relaxed">{currentInd.desc}</p>
+              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">{currentInd.desc}</p>
 
-              <ul className="space-y-3 pt-2">
+              <ul className="space-y-2 pt-1">
                 {currentInd.points.map((pt, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-sm font-semibold text-slate-800">
-                    <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+                    <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                     <span>{pt}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="lg:col-span-5 bg-[#0B1F3A] text-white rounded-3xl p-8 space-y-4">
-              <span className="text-xs font-extrabold text-amber-400 uppercase">
+            <div className="lg:col-span-5 bg-[#0B1F3A] text-white rounded-2xl p-5 sm:p-6 space-y-3">
+              <span className="text-[11px] font-extrabold text-amber-400 uppercase">
                 Custom {activeIndustry} Mobility Plan
               </span>
-              <h4 className="text-xl font-extrabold">
-                Deploy dedicated AC shuttles & cabs in 7 days
+              <h4 className="text-lg font-extrabold">
+                Deploy dedicated AC shuttles &amp; cabs in 7 days
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Our route-planning engineers analyze employee pin codes to design optimal stops with maximum seat occupancy.
               </p>
               <button
                 onClick={() => scrollToForm('Dedicated Buses For Company')}
-                className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs transition"
+                className="w-full bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3 rounded-xl text-xs transition"
               >
                 Get Custom {activeIndustry} Quote
               </button>
@@ -324,27 +346,26 @@ export default function CorporatePage() {
       </section>
 
       {/* 4. WHY CHOOSE TOURFLO CORPORATE */}
-      <section className="bg-white border-y border-slate-200/80 py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+      <section className="bg-white border-y border-slate-200/80 py-10 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-6">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
               Why Choose Tourflo Corporate?
             </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] mt-2 leading-tight">
-              Operational Excellence, <br />
-              Designed for Scale
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] mt-0.5">
+              Operational Excellence, Designed for Scale
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 gap-4">
             {WHY_CORPORATE.map((item, idx) => (
               <div
                 key={item.title}
-                className="p-8 rounded-3xl bg-[#F8F8F6] border border-slate-200/70"
+                className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80"
               >
                 <span className="text-xs font-black text-amber-600">0{idx + 1}</span>
-                <h3 className="text-xl font-extrabold text-[#0B1F3A] mt-2">{item.title}</h3>
-                <p className="text-sm text-slate-600 mt-3 leading-relaxed">{item.desc}</p>
+                <h3 className="text-base sm:text-lg font-extrabold text-[#0B1F3A] mt-1">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -352,33 +373,33 @@ export default function CorporatePage() {
       </section>
 
       {/* 5. TECH-SUITE THAT DRIVES 20% MORE EFFICIENT COMMUTES */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-[#0B1F3A] tracking-tight">
-            Tech-Suite That drives 20% More Efficient Commutes
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="max-w-2xl mb-6">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] tracking-tight">
+            Tech-Suite That Drives 20% More Efficient Commutes
           </h2>
-          <p className="text-slate-600 mt-3 text-base">
+          <p className="text-slate-600 mt-1 text-xs sm:text-sm">
             Streamline your fleet management with our advanced tools.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {TECH_SUITE.map((tech) => {
             const Icon = tech.icon;
             return (
               <div
                 key={tech.title}
-                className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:border-amber-400 transition flex flex-col justify-between"
+                className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-amber-400 transition flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2.5 py-1 rounded-full">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
                       {tech.eyebrow}
                     </span>
-                    <Icon size={20} className="text-[#0B1F3A]" />
+                    <Icon size={18} className="text-[#0B1F3A] shrink-0" />
                   </div>
-                  <h3 className="text-lg font-extrabold text-[#0B1F3A]">{tech.title}</h3>
-                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">{tech.desc}</p>
+                  <h3 className="text-base font-extrabold text-[#0B1F3A]">{tech.title}</h3>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{tech.desc}</p>
                 </div>
               </div>
             );
@@ -387,33 +408,33 @@ export default function CorporatePage() {
       </section>
 
       {/* 6. FLEXIBLE TRANSPORT MODELS FOR YOU */}
-      <section className="bg-[#0B1F3A] text-white py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <h2 className="text-3xl md:text-5xl font-extrabold">
+      <section className="bg-[#0B1F3A] text-white py-10 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-6">
+            <h2 className="text-2xl sm:text-3xl font-black">
               Flexible Transport Models for You
             </h2>
-            <p className="text-slate-300 mt-3 text-base">
+            <p className="text-slate-300 mt-1 text-xs sm:text-sm">
               Choose a model that works for you. Upscale or downscale anytime.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-5">
             {/* Model 1: Corporate Pass (Pay per seat) */}
-            <div className="bg-white/5 border border-white/15 rounded-[2rem] p-8 md:p-10 flex flex-col justify-between">
+            <div className="bg-white/5 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
               <div>
-                <span className="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full">
-                  Hybrid & Mid-Size Teams
+                <span className="bg-amber-400 text-[#0B1F3A] text-[11px] font-extrabold px-3 py-0.5 rounded-full">
+                  Hybrid &amp; Mid-Size Teams
                 </span>
-                <h3 className="text-2xl md:text-3xl font-extrabold mt-4">
+                <h3 className="text-xl sm:text-2xl font-extrabold mt-3">
                   Corporate Pass (Pay per seat)
                 </h3>
-                <p className="text-slate-300 text-sm mt-3 leading-relaxed">
+                <p className="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
                   Employees book rides on Tourflo’s existing route network. Pay by the seat, not for the entire vehicle.
                 </p>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
+              <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
                 <Link
                   to="/how-it-works"
                   className="text-xs font-extrabold text-slate-300 hover:text-white underline"
@@ -422,7 +443,7 @@ export default function CorporatePage() {
                 </Link>
                 <Link
                   to="/corporate-pass"
-                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-xs transition"
+                  className="bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold px-4 py-2.5 rounded-xl text-xs transition"
                 >
                   Explore Corporate Pass
                 </Link>
@@ -430,29 +451,29 @@ export default function CorporatePage() {
             </div>
 
             {/* Model 2: Exclusive Fleet */}
-            <div className="bg-white text-[#0B1F3A] rounded-[2rem] p-8 md:p-10 flex flex-col justify-between">
+            <div className="bg-white text-[#0B1F3A] rounded-2xl p-6 flex flex-col justify-between">
               <div>
-                <span className="bg-[#0B1F3A] text-amber-400 text-xs font-extrabold px-3 py-1 rounded-full">
-                  Enterprise & Large Campuses
+                <span className="bg-[#0B1F3A] text-amber-400 text-[11px] font-extrabold px-3 py-0.5 rounded-full">
+                  Enterprise &amp; Large Campuses
                 </span>
-                <h3 className="text-2xl md:text-3xl font-extrabold mt-4">
+                <h3 className="text-xl sm:text-2xl font-extrabold mt-3">
                   Exclusive Fleet
                 </h3>
-                <p className="text-slate-600 text-sm mt-3 leading-relaxed">
+                <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
                   For organizations that demand consistency and efficiency everyday. Pan India coverage.
                 </p>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-4">
+              <div className="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
                 <Link
                   to="/how-it-works"
-                  className="text-xs font-extrabold text-slate-600 hover:text-slate-950 underline"
+                  className="text-xs font-extrabold text-slate-600 hover:text-[#0B1F3A] underline"
                 >
                   How it works
                 </Link>
                 <button
                   onClick={() => scrollToForm('Dedicated Buses For Company')}
-                  className="bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold px-5 py-3 rounded-xl text-xs transition"
+                  className="bg-[#0B1F3A] hover:bg-slate-800 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition"
                 >
                   Request Quote
                 </button>
@@ -463,42 +484,42 @@ export default function CorporatePage() {
       </section>
 
       {/* 7. ENTERPRISE CONTACT & QUOTE FORM */}
-      <section ref={contactRef} className="max-w-6xl mx-auto px-6 py-20">
-        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 md:p-14 shadow-xl shadow-slate-200/50 grid lg:grid-cols-12 gap-10">
+      <section ref={contactRef} className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-lg shadow-slate-200/40 grid lg:grid-cols-12 gap-7">
           {/* Left Contact Info */}
-          <div className="lg:col-span-5 space-y-6">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-600">
+          <div className="lg:col-span-5 space-y-3.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">
               Contact
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B1F3A] leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F3A] leading-tight">
               Ready to transform your employees' commutes?
             </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
+            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
               We're here to assist you with any inquiries.
             </p>
 
-            <div className="space-y-3 pt-2 text-sm font-bold">
+            <div className="space-y-2 pt-1 text-xs sm:text-sm font-bold">
               <a
                 href="mailto:corporate@tourflo.in"
-                className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F8F8F6] hover:bg-amber-50 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F8FAFC] hover:bg-amber-50 transition"
               >
-                <Mail size={18} className="text-amber-600" />
-                <span>corporate@tourflo.in</span>
+                <Mail size={16} className="text-amber-600 shrink-0" />
+                <span className="truncate">corporate@tourflo.in</span>
               </a>
               <a
                 href="tel:02248900198"
-                className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F8F8F6] hover:bg-amber-50 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F8FAFC] hover:bg-amber-50 transition"
               >
-                <Phone size={18} className="text-amber-600" />
+                <Phone size={16} className="text-amber-600 shrink-0" />
                 <span>022-48900198</span>
               </a>
               <a
                 href="https://wa.me/912248900198"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
               >
-                <MessageCircle size={18} className="text-emerald-600" />
+                <MessageCircle size={16} className="text-emerald-600 shrink-0" />
                 <span>WhatsApp</span>
               </a>
             </div>
@@ -507,109 +528,109 @@ export default function CorporatePage() {
           {/* Right Enterprise Form */}
           <div className="lg:col-span-7">
             {submitted ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-3 bg-[#F8F8F6] rounded-3xl p-8">
-                <CheckCircle2 size={50} className="text-emerald-600" />
-                <h3 className="text-2xl font-extrabold">Enterprise Inquiry Sent!</h3>
-                <p className="text-sm text-slate-600 max-w-md">
+              <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-3 bg-[#F8FAFC] rounded-2xl p-6">
+                <CheckCircle2 size={44} className="text-emerald-600" />
+                <h3 className="text-xl font-extrabold">Enterprise Inquiry Sent!</h3>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md">
                   Thank you, <strong>{name}</strong>. Our Tourflo Corporate Solutions team will reach out to <strong>{workEmail}</strong> within 2 business hours.
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="mt-4 bg-[#0B1F3A] text-white text-xs font-extrabold px-6 py-3 rounded-full"
+                  className="mt-2 bg-[#0B1F3A] text-white text-xs font-extrabold px-5 py-2.5 rounded-full"
                 >
                   Submit Another Inquiry
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Name</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Name</label>
                     <input
                       type="text"
                       required
                       placeholder="Full Name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Company Name</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Company Name</label>
                     <input
                       type="text"
                       required
                       placeholder="Organization Name"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Office Location</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Office Location</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. BKC, Sector V, HITEC City"
                       value={officeLocation}
                       onChange={(e) => setOfficeLocation(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Designation</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Designation</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Admin Head, HR Manager"
                       value={designation}
                       onChange={(e) => setDesignation(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Work Email</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Work Email</label>
                     <input
                       type="email"
                       required
                       placeholder="you@company.com"
                       value={workEmail}
                       onChange={(e) => setWorkEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Contact No.</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Contact No.</label>
                     <input
                       type="tel"
                       required
                       placeholder="9876543210"
                       value={contactNo}
                       onChange={(e) => setContactNo(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Interested In Pills */}
                 <div>
-                  <label className="text-xs font-bold text-slate-600 block mb-2">Interested in</label>
-                  <div className="flex flex-wrap gap-2">
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1.5">Interested in</label>
+                  <div className="flex flex-wrap gap-1.5">
                     {['Dedicated Buses For Company', 'Pay-Per-Seat Model', 'LUXE Cabs', 'Other'].map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         onClick={() => setInterestedIn(opt)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
                           interestedIn === opt
                             ? 'bg-[#0B1F3A] text-amber-400 border-[#0B1F3A]'
-                            : 'bg-[#F8F8F6] text-slate-700 border-slate-200'
+                            : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
                         }`}
                       >
                         {opt}
@@ -620,17 +641,17 @@ export default function CorporatePage() {
 
                 {/* City Pills */}
                 <div>
-                  <label className="text-xs font-bold text-slate-600 block mb-2">City</label>
-                  <div className="flex flex-wrap gap-2">
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1.5">City</label>
+                  <div className="flex flex-wrap gap-1.5">
                     {['Mumbai', 'Hyderabad', 'Delhi', 'Kolkata', 'Other'].map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setCity(c)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${
                           city === c
-                            ? 'bg-amber-400 text-slate-950 border-amber-400 font-extrabold'
-                            : 'bg-[#F8F8F6] text-slate-700 border-slate-200'
+                            ? 'bg-amber-400 text-[#0B1F3A] border-amber-400 font-extrabold'
+                            : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
                         }`}
                       >
                         {c}
@@ -641,7 +662,7 @@ export default function CorporatePage() {
 
                 <button
                   type="submit"
-                  className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-4 rounded-2xl text-sm transition shadow-md shadow-amber-200/50 mt-2"
+                  className="w-full bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] font-extrabold py-3.5 rounded-xl text-xs sm:text-sm transition shadow-sm"
                 >
                   Get in touch
                 </button>

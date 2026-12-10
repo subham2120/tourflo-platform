@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -25,12 +26,14 @@ public class AdminController {
     private final CoachBookingRepository bookingRepo;
     private final ServiceRequestRepository serviceRepo;
 
+    @PreAuthorize("hasAuthority('dashboard.view')")
     @GetMapping("/verify")
     public ResponseEntity<?> verify() {
         return ResponseEntity.ok(Map.of("authenticated", true));
     }
 
     // Complete Dashboard Statistics + City-wise Bus/Route Breakdown
+    @PreAuthorize("hasAuthority('dashboard.view')")
     @GetMapping("/summary")
     public ResponseEntity<?> summary() {
         List<TourCoachRoute> allRoutes = routeRepo.findAll();
@@ -56,6 +59,7 @@ public class AdminController {
     }
 
     // View all AC bus routes
+    @PreAuthorize("hasAuthority('routes.view')")
     @GetMapping("/routes")
     public ResponseEntity<?> getRoutes() {
         return ResponseEntity.ok(
@@ -64,6 +68,7 @@ public class AdminController {
     }
 
     // Add new AC bus route
+    @PreAuthorize("hasAuthority('routes.create')")
     @PostMapping("/routes")
     public ResponseEntity<?> addRoute(@RequestBody TourCoachRoute route) {
         if (route.getTourTitle() == null || route.getTourTitle().isBlank()
@@ -87,6 +92,7 @@ public class AdminController {
     }
 
     // Edit existing AC bus route
+    @PreAuthorize("hasAuthority('routes.update')")
     @PutMapping("/routes/{id}")
     public ResponseEntity<?> updateRoute(@PathVariable Long id,
                                          @RequestBody TourCoachRoute updated) {
@@ -122,6 +128,7 @@ public class AdminController {
     }
 
     // Safely delete a route
+    @PreAuthorize("hasAuthority('routes.delete')")
     @DeleteMapping("/routes/{id}")
     @Transactional
     public ResponseEntity<?> deleteRoute(@PathVariable Long id,
@@ -154,6 +161,7 @@ public class AdminController {
     }
 
     // All passenger bookings
+    @PreAuthorize("hasAuthority('bookings.view')")
     @GetMapping("/bookings")
     public ResponseEntity<?> getBookings() {
         return ResponseEntity.ok(
@@ -162,6 +170,7 @@ public class AdminController {
     }
 
     // All service inquiries
+    @PreAuthorize("hasAuthority('customers.view')")
     @GetMapping("/service-requests")
     public ResponseEntity<?> getServiceRequests() {
         return ResponseEntity.ok(
@@ -170,6 +179,7 @@ public class AdminController {
     }
 
     // Update inquiry status (SUBMITTED, CONTACTED, CLOSED)
+    @PreAuthorize("hasAuthority('customers.manages')")
     @PutMapping("/service-requests/{id}/status")
     public ResponseEntity<?> updateRequestStatus(@PathVariable Long id,
                                                  @RequestBody Map<String, String> payload) {
@@ -200,6 +210,7 @@ public class AdminController {
             "REJECTED"
     );
 
+    @PreAuthorize("hasAuthority('rentals.view')")
     @GetMapping("/rentals/enquiries")
     public ResponseEntity<?> getRentalEnquiries() {
         return ResponseEntity.ok(
@@ -209,6 +220,7 @@ public class AdminController {
         );
     }
 
+    @PreAuthorize("hasAuthority('rentals.manage')")
     @PutMapping("/rentals/enquiries/{id}")
     @Transactional
     public ResponseEntity<?> updateRentalEnquiry(
