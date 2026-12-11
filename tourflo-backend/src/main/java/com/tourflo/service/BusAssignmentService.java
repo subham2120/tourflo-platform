@@ -1,6 +1,7 @@
 
 package com.tourflo.service;
 
+import com.tourflo.dto.BusAssignmentResponse;
 import com.tourflo.entity.Bus;
 import com.tourflo.entity.BusAssignment;
 import com.tourflo.entity.Driver;
@@ -27,22 +28,65 @@ public class BusAssignmentService {
             BusAssignmentRepository assignmentRepository,
             DriverRepository driverRepository,
             BusRepository busRepository) {
+
         this.assignmentRepository = assignmentRepository;
         this.driverRepository = driverRepository;
         this.busRepository = busRepository;
     }
 
-    public List<BusAssignment> getAllAssignments() {
-        return assignmentRepository.findAllByOrderByAssignedAtDesc();
+    // Convert Entity into DTO while Hibernate session is active
+    private BusAssignmentResponse toResponse(BusAssignment assignment) {
+
+        Driver driver = assignment.getDriver();
+        Bus bus = assignment.getBus();
+
+        return new BusAssignmentResponse(
+                assignment.getId(),
+
+                driver != null ? driver.getId() : null,
+                driver != null ? driver.getDriverName() : null,
+                driver != null ? driver.getPhone() : null,
+
+                bus != null ? bus.getId() : null,
+                bus != null ? bus.getRegistrationNumber() : null,
+                bus != null ? bus.getBusName() : null,
+
+                assignment.getAssignedAt(),
+                assignment.getReturnedAt(),
+                assignment.getStartingKm(),
+                assignment.getEndingKm(),
+                assignment.getStatus(),
+                assignment.getAssignedBy(),
+                assignment.getReceivedBy(),
+                assignment.getRemarks()
+        );
     }
 
-    public List<BusAssignment> getActiveAssignments() {
+    // Get all assignments
+    @Transactional(readOnly = true)
+    public List<BusAssignmentResponse> getAllAssignments() {
+
         return assignmentRepository
-                .findByStatusOrderByAssignedAtDesc("ASSIGNED");
+                .findAllByOrderByAssignedAtDesc()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
+    // Get active assignments
+    @Transactional(readOnly = true)
+    public List<BusAssignmentResponse> getActiveAssignments() {
+
+        return assignmentRepository
+                .findByStatusOrderByAssignedAtDesc("ASSIGNED")
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // Assign bus to driver
     @Transactional
-    public BusAssignment assignBus(
+    public BusAssignmentResponse assignBus(
             Long driverId,
             Long busId,
             Double startingKm,
@@ -73,17 +117,21 @@ public class BusAssignmentService {
 
         if (assignmentRepository.existsByBusIdAndStatus(
                 busId, "ASSIGNED")) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Bus is already assigned");
         }
 
         if (assignmentRepository.existsByDriverIdAndStatus(
                 driverId, "ASSIGNED")) {
+
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Driver already has an active assignment");
+                    HttpStatus.CONFLICT,
+                    "Driver already has an active assignment");
         }
 
         BusAssignment assignment = new BusAssignment();
+
         assignment.setDriver(driver);
         assignment.setBus(bus);
         assignment.setStartingKm(startingKm);
@@ -92,13 +140,18 @@ public class BusAssignmentService {
         assignment.setStatus("ASSIGNED");
 
         bus.setStatus("ASSIGNED");
+
         busRepository.save(bus);
 
-        return assignmentRepository.save(assignment);
+        BusAssignment savedAssignment =
+                assignmentRepository.save(assignment);
+
+        return toResponse(savedAssignment);
     }
 
+    // Return bus
     @Transactional
-    public BusAssignment returnBus(
+    public BusAssignmentResponse returnBus(
             Long assignmentId,
             Double endingKm,
             String receivedBy,
@@ -113,7 +166,10 @@ public class BusAssignmentService {
                     HttpStatus.BAD_REQUEST, "Bus is already returned");
         }
 
-        if (endingKm == null || endingKm < assignment.getStartingKm()) {
+        if (endingKm == null ||
+                assignment.getStartingKm() == null ||
+                endingKm < assignment.getStartingKm()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Ending KM cannot be less than starting KM");
@@ -130,6 +186,9 @@ public class BusAssignmentService {
 
         busRepository.save(bus);
 
-        return assignmentRepository.save(assignment);
+        BusAssignment savedAssignment =
+                assignmentRepository.save(assignment);
+
+        return toResponse(savedAssignment);
     }
 }

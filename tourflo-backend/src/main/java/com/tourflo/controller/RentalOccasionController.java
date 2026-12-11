@@ -5,7 +5,6 @@ import com.tourflo.entity.RentalOccasion;
 import com.tourflo.repository.RentalOccasionRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -27,14 +26,12 @@ public class RentalOccasionController {
     }
 
     // ADMIN: Get all occasions
-    @PreAuthorize("hasAuthority('rentals.view')")
     @GetMapping("/admin/rentals/occasions")
     public List<RentalOccasion> getAllOccasions() {
         return repository.findAllByOrderByDisplayOrderAsc();
     }
 
     // ADMIN: Add occasion
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @PostMapping("/admin/rentals/occasions")
     public RentalOccasion createOccasion(
             @RequestBody RentalOccasion occasion) {
@@ -44,7 +41,6 @@ public class RentalOccasionController {
     }
 
     // ADMIN: Update occasion
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @PutMapping("/admin/rentals/occasions/{id}")
     public ResponseEntity<RentalOccasion> updateOccasion(
             @PathVariable Long id,
@@ -64,7 +60,6 @@ public class RentalOccasionController {
     }
 
     // ADMIN: Delete occasion
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @DeleteMapping("/admin/rentals/occasions/{id}")
     public ResponseEntity<Void> deleteOccasion(@PathVariable Long id) {
 

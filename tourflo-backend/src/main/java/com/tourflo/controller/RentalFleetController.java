@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -26,7 +25,6 @@ public class RentalFleetController {
     }
 
     // Admin: all vehicles
-    @PreAuthorize("hasAuthority('rentals.view')")
     @GetMapping("/api/admin/rentals/fleet")
     public ResponseEntity<?> getAllFleet() {
         return ResponseEntity.ok(
@@ -35,7 +33,6 @@ public class RentalFleetController {
     }
 
     // Admin: add vehicle
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @PostMapping("/api/admin/rentals/fleet")
     public ResponseEntity<?> addVehicle(@RequestBody RentalFleet vehicle) {
 
@@ -55,7 +52,6 @@ public class RentalFleetController {
     }
 
     // Admin: update vehicle
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @PutMapping("/api/admin/rentals/fleet/{id}")
     public ResponseEntity<?> updateVehicle(
             @PathVariable Long id,
@@ -92,7 +88,6 @@ public class RentalFleetController {
     }
 
     // Admin: delete vehicle
-    @PreAuthorize("hasAuthority('rentals.manage')")
     @DeleteMapping("/api/admin/rentals/fleet/{id}")
     public ResponseEntity<?> deleteVehicle(@PathVariable Long id) {
 

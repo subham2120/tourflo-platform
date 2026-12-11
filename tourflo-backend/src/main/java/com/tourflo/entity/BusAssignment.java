@@ -32,7 +32,7 @@ public class BusAssignment {
     @Column(nullable = false, length = 20)
     private String status = "ASSIGNED";
 
-    @Column(length = 100)
+    @Column(length = 255)
     private String assignedBy;
 
     @Column(length = 100)

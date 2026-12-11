@@ -1,11 +1,8 @@
 
 package com.tourflo.config;
 
-import com.tourflo.entity.AdminRole;
 import com.tourflo.entity.AppUser;
-import com.tourflo.repository.AdminRoleRepository;
 import com.tourflo.repository.AppUserRepository;
-import com.tourflo.service.AdminRoleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,8 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminBootstrap implements CommandLineRunner {
 
     private final AppUserRepository userRepository;
-    private final AdminRoleRepository adminRoleRepository;
-    private final AdminRoleService adminRoleService;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.admin.email:}")
@@ -37,9 +32,6 @@ public class AdminBootstrap implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
 
-        // Step 1: Create default roles and permissions
-        adminRoleService.seedDefaultRolesAndPermissions();
-
         if (adminEmail == null || adminEmail.isBlank()
                 || adminPassword == null || adminPassword.isBlank()) {
 
@@ -47,7 +39,6 @@ public class AdminBootstrap implements CommandLineRunner {
             return;
         }
 
-        // Step 2: Find or create bootstrap admin
         String normalizedEmail = adminEmail.trim().toLowerCase();
 
         AppUser admin = userRepository
@@ -64,18 +55,8 @@ public class AdminBootstrap implements CommandLineRunner {
         admin.setRole("ADMIN");
         admin.setPasswordHash(passwordEncoder.encode(adminPassword));
 
-        // Step 3: Find Super Admin role
-        AdminRole superAdminRole = adminRoleRepository
-                .findByCode("SUPER_ADMIN")
-                .orElseThrow(() ->
-                        new IllegalStateException("SUPER_ADMIN role not found")
-                );
-
-        // Step 4: Assign Super Admin role
-        admin.getAdminRoles().add(superAdminRole);
-
         userRepository.save(admin);
 
-        log.info("Super Admin account ensured for {}", normalizedEmail);
+        log.info("Admin account ensured for {}", normalizedEmail);
     }
 }

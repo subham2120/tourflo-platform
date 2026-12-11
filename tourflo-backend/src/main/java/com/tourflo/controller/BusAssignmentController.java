@@ -1,9 +1,9 @@
 
 package com.tourflo.controller;
 
-import com.tourflo.entity.BusAssignment;
+import com.tourflo.dto.BusAssignmentResponse;
 import com.tourflo.service.BusAssignmentService;
-import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +15,8 @@ public class BusAssignmentController {
 
     private final BusAssignmentService assignmentService;
 
-    public BusAssignmentController(BusAssignmentService assignmentService) {
+    public BusAssignmentController(
+            BusAssignmentService assignmentService) {
         this.assignmentService = assignmentService;
     }
 
@@ -30,21 +31,21 @@ public class BusAssignmentController {
             String remarks
     ) {}
 
+    // Get all assignments
     @GetMapping
-    @PreAuthorize("hasAuthority('buses.view')")
-    public List<BusAssignment> getAllAssignments() {
+    public List<BusAssignmentResponse> getAllAssignments() {
         return assignmentService.getAllAssignments();
     }
 
+    // Get active assignments
     @GetMapping("/active")
-    @PreAuthorize("hasAuthority('buses.view')")
-    public List<BusAssignment> getActiveAssignments() {
+    public List<BusAssignmentResponse> getActiveAssignments() {
         return assignmentService.getActiveAssignments();
     }
 
+    // Assign bus to driver
     @PostMapping
-    @PreAuthorize("hasAuthority('buses.update')")
-    public BusAssignment assignBus(
+    public BusAssignmentResponse assignBus(
             @RequestBody AssignRequest request,
             Authentication authentication) {
 
@@ -56,9 +57,9 @@ public class BusAssignmentController {
         );
     }
 
+    // Return bus
     @PostMapping("/{id}/return")
-    @PreAuthorize("hasAuthority('buses.update')")
-    public BusAssignment returnBus(
+    public BusAssignmentResponse returnBus(
             @PathVariable Long id,
             @RequestBody ReturnRequest request,
             Authentication authentication) {
