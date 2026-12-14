@@ -40,6 +40,8 @@ public class DriverService {
                     HttpStatus.CONFLICT, "Licence number already exists");
         }
 
+        driver.setSourceType("TOURFLO");
+        driver.setVerificationStatus("APPROVED");
         driver.setStatus("ACTIVE");
         return driverRepository.save(driver);
     }

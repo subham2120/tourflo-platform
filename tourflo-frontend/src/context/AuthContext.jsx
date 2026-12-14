@@ -100,4 +100,16 @@ export function AuthProvider({ children }) {
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  return ctx ?? {
+    user: null,
+    adminUser: null,
+    authLoading: false,
+    loginCustomer: async () => null,
+    registerCustomer: async () => null,
+    logoutCustomer: () => {},
+    loginAdmin: async () => null,
+    logoutAdmin: () => {},
+  };
+};

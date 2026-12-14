@@ -13,4 +13,8 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
     List<Driver> findByStatus(String status);
 
     boolean existsByLicenseNumber(String licenseNumber);
+
+    List<Driver> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
+
+    Optional<Driver> findByIdAndOwnerId(Long id, Long ownerId);
 }

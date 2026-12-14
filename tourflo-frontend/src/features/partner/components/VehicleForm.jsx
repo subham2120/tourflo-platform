@@ -1,10 +1,12 @@
-
 import { useState } from 'react';
 import {
   CarFront,
   FileText,
   Upload,
-  CalendarDays
+  CalendarDays,
+  CheckCircle2,
+  X,
+  AlertCircle,
 } from 'lucide-react';
 
 const documentFields = [
@@ -13,7 +15,7 @@ const documentFields = [
   { type: 'PERMIT', label: 'Vehicle Permit', required: true },
   { type: 'FITNESS', label: 'Fitness Certificate', required: true },
   { type: 'PUC', label: 'Pollution Certificate (PUC)', required: true },
-  { type: 'VEHICLE_PHOTO', label: 'Vehicle Photos', required: true, multiple: true }
+  { type: 'VEHICLE_PHOTO', label: 'Vehicle Photos', required: true, multiple: true },
 ];
 
 const initialVehicle = {
@@ -24,13 +26,10 @@ const initialVehicle = {
   seatingCapacity: '',
   fuelType: 'DIESEL',
   manufacturingYear: '',
-  purchaseDate: ''
+  purchaseDate: '',
 };
 
-export default function VehicleForm({
-  onSubmit,
-  saving = false
-}) {
+export default function VehicleForm({ onSubmit, saving = false }) {
   const [vehicle, setVehicle] = useState(initialVehicle);
   const [files, setFiles] = useState({});
   const [error, setError] = useState('');
@@ -38,43 +37,56 @@ export default function VehicleForm({
   const updateVehicle = (field, value) => {
     setVehicle((previous) => ({
       ...previous,
-      [field]: value
+      [field]: value,
     }));
   };
 
-  const handleFileChange = (type, selectedFiles) => {
+  const handleFileChange = (type, selectedFiles, isMultiple = false) => {
     const fileList = Array.from(selectedFiles || []);
+    if (fileList.length === 0) return;
 
     const invalidFile = fileList.find((file) => {
       const validType = [
         'application/pdf',
         'image/jpeg',
-        'image/png'
+        'image/jpg',
+        'image/png',
       ].includes(file.type);
 
       return !validType || file.size > 10 * 1024 * 1024;
     });
 
     if (invalidFile) {
-      setError('Only PDF, JPG and PNG files up to 10MB are allowed.');
+      setError('Only PDF, JPG, and PNG files up to 10MB are allowed.');
       return;
     }
 
     setError('');
-
     setFiles((previous) => ({
       ...previous,
-      [type]: fileList
+      [type]: isMultiple ? [...(previous[type] || []), ...fileList] : fileList,
     }));
+  };
+
+  const removeFile = (type, indexToRemove) => {
+    setFiles((previous) => {
+      const updated = (previous[type] || []).filter((_, idx) => idx !== indexToRemove);
+      if (updated.length === 0) {
+        const copy = { ...previous };
+        delete copy[type];
+        return copy;
+      }
+      return { ...previous, [type]: updated };
+    });
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
     setError('');
 
-    const missingDocument = documentFields.find((doc) => {
-      return !files[doc.type] || files[doc.type].length === 0;
-    });
+    const missingDocument = documentFields.find(
+      (doc) => doc.required && (!files[doc.type] || files[doc.type].length === 0)
+    );
 
     if (missingDocument) {
       setError(`Please upload ${missingDocument.label}.`);
@@ -84,8 +96,7 @@ export default function VehicleForm({
     if (
       vehicle.purchaseDate &&
       vehicle.manufacturingYear &&
-      new Date(vehicle.purchaseDate).getFullYear() <
-        Number(vehicle.manufacturingYear)
+      new Date(vehicle.purchaseDate).getFullYear() < Number(vehicle.manufacturingYear)
     ) {
       setError('Purchase date cannot be earlier than manufacturing year.');
       return;
@@ -96,34 +107,32 @@ export default function VehicleForm({
         ...vehicle,
         registrationNumber: vehicle.registrationNumber.trim().toUpperCase(),
         seatingCapacity: Number(vehicle.seatingCapacity),
-        manufacturingYear: Number(vehicle.manufacturingYear)
+        manufacturingYear: Number(vehicle.manufacturingYear),
       },
-      documents: files
+      documents: files,
     });
   };
 
   const inputClass =
-    'mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+    'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B1F3A] outline-none transition focus:border-[#0B1F3A] focus:ring-2 focus:ring-amber-400/30';
 
-  const labelClass = 'text-sm font-semibold text-gray-700';
+  const labelClass = 'text-xs font-extrabold uppercase tracking-wide text-slate-600';
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-
-      {/* Vehicle Information */}
-      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-xl bg-blue-50 p-3 text-blue-700">
-            <CarFront size={22} />
+      {/* 1. Vehicle Information */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+        <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div className="rounded-xl bg-[#0B1F3A] p-2.5 text-amber-400">
+            <CarFront size={20} />
           </div>
           <div>
-            <h2 className="font-bold text-gray-900">Vehicle Information</h2>
-            <p className="text-xs text-gray-500">Enter your vehicle details</p>
+            <h2 className="text-base font-extrabold text-[#0B1F3A]">Vehicle Information</h2>
+            <p className="text-xs text-slate-500">Enter accurate RC &amp; fleet specifications</p>
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Vehicle Category *</label>
             <select
@@ -133,7 +142,7 @@ export default function VehicleForm({
               className={inputClass}
             >
               <option value="CAR">Car / Cab</option>
-              <option value="LUXURY_CAR">Luxury Car</option>
+              <option value="LUXURY_CAR">Luxury Car (BYD / Sedan)</option>
               <option value="TEMPO_TRAVELLER">Tempo Traveller</option>
               <option value="MINI_BUS">Mini Bus</option>
               <option value="AC_BUS">AC Bus / Coach</option>
@@ -145,19 +154,21 @@ export default function VehicleForm({
             <input
               required
               value={vehicle.registrationNumber}
-              onChange={(e) => updateVehicle('registrationNumber', e.target.value.toUpperCase())}
-              placeholder="WB01AB1234"
-              className={inputClass}
+              onChange={(e) =>
+                updateVehicle('registrationNumber', e.target.value.toUpperCase())
+              }
+              placeholder="MH01AB1234"
+              className={`${inputClass} uppercase font-bold`}
             />
           </div>
 
           <div>
-            <label className={labelClass}>Vehicle Name / Brand *</label>
+            <label className={labelClass}>Vehicle Brand *</label>
             <input
               required
               value={vehicle.vehicleName}
               onChange={(e) => updateVehicle('vehicleName', e.target.value)}
-              placeholder="Toyota"
+              placeholder="e.g. Toyota / BYD / Volvo"
               className={inputClass}
             />
           </div>
@@ -168,7 +179,7 @@ export default function VehicleForm({
               required
               value={vehicle.vehicleModel}
               onChange={(e) => updateVehicle('vehicleModel', e.target.value)}
-              placeholder="Innova Crysta"
+              placeholder="e.g. Innova Crysta / eMAX 7"
               className={inputClass}
             />
           </div>
@@ -179,6 +190,7 @@ export default function VehicleForm({
               required
               type="number"
               min="1"
+              max="60"
               value={vehicle.seatingCapacity}
               onChange={(e) => updateVehicle('seatingCapacity', e.target.value)}
               placeholder="7"
@@ -197,7 +209,7 @@ export default function VehicleForm({
               <option value="DIESEL">Diesel</option>
               <option value="PETROL">Petrol</option>
               <option value="CNG">CNG</option>
-              <option value="ELECTRIC">Electric</option>
+              <option value="ELECTRIC">Electric (EV)</option>
               <option value="HYBRID">Hybrid</option>
             </select>
           </div>
@@ -207,11 +219,11 @@ export default function VehicleForm({
             <input
               required
               type="number"
-              min="1990"
+              min="1995"
               max={new Date().getFullYear()}
               value={vehicle.manufacturingYear}
               onChange={(e) => updateVehicle('manufacturingYear', e.target.value)}
-              placeholder="2023"
+              placeholder="2024"
               className={inputClass}
             />
           </div>
@@ -220,8 +232,8 @@ export default function VehicleForm({
             <label className={labelClass}>Vehicle Purchase Date *</label>
             <div className="relative">
               <CalendarDays
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 mt-0.5 -translate-y-1/2 text-slate-400"
               />
               <input
                 required
@@ -233,83 +245,116 @@ export default function VehicleForm({
               />
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* Vehicle Documents */}
-      <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
-        <div className="mb-2 flex items-center gap-3">
-          <div className="rounded-xl bg-amber-50 p-3 text-amber-700">
-            <FileText size={22} />
+      {/* 2. Vehicle Documents */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-amber-100 p-2.5 text-amber-800">
+              <FileText size={20} />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#0B1F3A]">Vehicle Documents</h2>
+              <p className="text-xs text-slate-500">
+                PDF, JPG, or PNG · Max 10MB per file
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="font-bold text-gray-900">Vehicle Documents</h2>
-            <p className="text-xs text-gray-500">
-              Upload the documents for this vehicle
-            </p>
-          </div>
+
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-extrabold text-[#0B1F3A]">
+            {Object.keys(files).length} / {documentFields.length} Uploaded
+          </span>
         </div>
 
-        <p className="mb-6 text-xs text-gray-500">
-          Accepted formats: PDF, JPG and PNG. Maximum 10MB per file.
-        </p>
-
         <div className="grid gap-4 sm:grid-cols-2">
+          {documentFields.map((doc) => {
+            const uploadedList = files[doc.type] || [];
+            const hasFiles = uploadedList.length > 0;
 
-          {documentFields.map((doc) => (
-            <div
-              key={doc.type}
-              className="rounded-xl border border-gray-200 p-4"
-            >
-              <label className="text-sm font-semibold text-gray-800">
-                {doc.label} *
-              </label>
+            return (
+              <div
+                key={doc.type}
+                className={`rounded-xl border p-4 transition ${
+                  hasFiles
+                    ? 'border-emerald-300 bg-emerald-50/20'
+                    : 'border-slate-200 bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#0B1F3A]">
+                    {doc.label} *
+                  </span>
+                  {hasFiles && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                      <CheckCircle2 size={13} /> Ready
+                    </span>
+                  )}
+                </div>
 
-              <label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 p-5 text-center transition hover:border-blue-400 hover:bg-blue-50/30">
-                <Upload size={22} className="text-blue-600" />
+                <label className="mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-[#F8FAFC] p-4 text-center transition hover:border-amber-400 hover:bg-amber-50/30">
+                  <Upload size={19} className="text-[#0B1F3A]" />
+                  <span className="mt-1.5 text-xs font-bold text-[#0B1F3A]">
+                    {hasFiles
+                      ? doc.multiple
+                        ? 'Add more photos'
+                        : 'Replace file'
+                      : 'Click to upload'}
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-slate-400">
+                    {doc.multiple ? 'Multiple JPG/PNG allowed' : 'Single PDF, JPG or PNG'}
+                  </span>
 
-                <span className="mt-2 text-xs font-semibold text-gray-700">
-                  {files[doc.type]?.length
-                    ? `${files[doc.type].length} file(s) selected`
-                    : 'Click to upload'}
-                </span>
+                  <input
+                    type="file"
+                    multiple={Boolean(doc.multiple)}
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleFileChange(doc.type, e.target.files, doc.multiple);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
 
-                <span className="mt-1 text-xs text-gray-400">
-                  {doc.multiple ? 'You can select multiple photos' : 'One file required'}
-                </span>
-
-                <input
-                  type="file"
-                  required
-                  multiple={Boolean(doc.multiple)}
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  className="hidden"
-                  onChange={(e) => handleFileChange(doc.type, e.target.files)}
-                />
-              </label>
-
-              {files[doc.type]?.map((file, index) => (
-                <p
-                  key={`${file.name}-${index}`}
-                  className="mt-2 truncate text-xs text-emerald-700"
-                >
-                  {file.name}
-                </p>
-              ))}
-            </div>
-          ))}
-
+                {uploadedList.length > 0 && (
+                  <div className="mt-2.5 space-y-1.5">
+                    {uploadedList.map((file, index) => (
+                      <div
+                        key={`${file.name}-${index}`}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs"
+                      >
+                        <span className="truncate font-semibold text-emerald-800">
+                          {file.name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(doc.type, index)}
+                          aria-label={`Remove ${file.name}`}
+                          className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
+        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-bold text-rose-700">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      <div className="flex flex-col justify-end gap-3 sm:flex-row">
+      {/* Submit Actions */}
+      <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
         <button
           type="button"
           onClick={() => {
@@ -317,7 +362,7 @@ export default function VehicleForm({
             setFiles({});
             setError('');
           }}
-          className="rounded-xl border border-gray-200 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
         >
           Reset Form
         </button>
@@ -325,12 +370,11 @@ export default function VehicleForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-blue-700 px-7 py-3 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50"
+          className="rounded-xl bg-amber-400 px-6 py-3 text-xs sm:text-sm font-extrabold text-[#0B1F3A] shadow-xs hover:bg-amber-300 disabled:opacity-50 transition"
         >
           {saving ? 'Submitting...' : 'Register Vehicle & Documents'}
         </button>
       </div>
-
     </form>
   );
 }

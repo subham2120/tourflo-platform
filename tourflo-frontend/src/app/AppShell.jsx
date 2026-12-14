@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -12,7 +11,9 @@ export default function AppShell() {
   const [showTickets, setShowTickets] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const isPortalRoute =
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/partner');
 
   const handleBookingUpdated = () => {
     setRefreshTrigger((prev) => prev + 1);
@@ -20,7 +21,7 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased selection:bg-amber-300">
-      {!isAdminRoute && (
+      {!isPortalRoute && (
         <Navbar onOpenTickets={() => setShowTickets(true)} />
       )}
 
@@ -29,7 +30,7 @@ export default function AppShell() {
         onBookingUpdated={handleBookingUpdated}
       />
 
-      {!isAdminRoute && showTickets && (
+      {!isPortalRoute && showTickets && (
         <MyBookingsDrawer
           onClose={() => setShowTickets(false)}
           onTicketCancelled={handleBookingUpdated}

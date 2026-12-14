@@ -1,4 +1,4 @@
-
+import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,112 +7,232 @@ import {
   FileText,
   Users,
   LogOut,
-  X
+  X,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
 } from 'lucide-react';
 
-const menuItems = [
+const MENU_GROUPS = [
   {
-    label: 'Dashboard',
-    path: '/partner/dashboard',
-    icon: LayoutDashboard
+    title: 'OVERVIEW',
+    items: [
+      {
+        label: 'Dashboard',
+        path: '/partner/dashboard',
+        icon: LayoutDashboard,
+        end: true,
+      },
+    ],
   },
   {
-    label: 'My Vehicles',
-    path: '/partner/vehicles',
-    icon: CarFront
+    title: 'FLEET & COMPLIANCE',
+    items: [
+      {
+        label: 'My Vehicles',
+        path: '/partner/vehicles',
+        icon: CarFront,
+        end: true,
+      },
+      {
+        label: 'Add Vehicle',
+        path: '/partner/vehicles/add',
+        icon: PlusCircle,
+        end: true,
+      },
+      {
+        label: 'Documents',
+        path: '/partner/documents',
+        icon: FileText,
+        end: true,
+      },
+      {
+        label: 'Drivers',
+        path: '/partner/drivers',
+        icon: Users,
+        end: true,
+      },
+    ],
   },
-  {
-    label: 'Add Vehicle',
-    path: '/partner/vehicles/add',
-    icon: PlusCircle
-  },
-  {
-    label: 'Documents',
-    path: '/partner/documents',
-    icon: FileText
-  },
-  {
-    label: 'Drivers',
-    path: '/partner/drivers',
-    icon: Users
-  }
 ];
 
-export default function PartnerSidebar({ open, onClose, onLogout }) {
+export default function PartnerSidebar({
+  open,
+  onClose,
+  onLogout,
+  partnerName = 'Partner',
+  partnerEmail = 'Vehicle Partner',
+}) {
+  const [collapsed, setCollapsed] = useState(false);
+  const initial = (partnerName || 'P').charAt(0).toUpperCase();
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   return (
     <>
+      {/* Mobile Backdrop */}
       {open && (
-        <button
-          type="button"
-          aria-label="Close sidebar"
-          onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        <div
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
         />
       )}
 
+      {/* Sidebar Container */}
       <aside
-        className={`
-          fixed inset-y-0 left-0 z-50 flex w-64 flex-col
-          border-r border-gray-200 bg-white
-          transition-transform duration-300
-          lg:static lg:translate-x-0
-          ${open ? 'translate-x-0' : '-translate-x-full'}
-        `}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#0B1F3A] text-white select-none transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        } ${collapsed ? 'lg:w-[74px]' : 'w-[256px]'}`}
       >
-        <div className="flex h-16 items-center justify-between border-b px-5">
-          <div>
-            <h2 className="text-xl font-bold text-blue-700">TOURFLO</h2>
-            <p className="text-xs text-gray-500">Partner Portal</p>
-          </div>
+        {/* Top Brand Header */}
+        <div
+          className={`flex h-16 items-center border-b border-white/10 ${
+            collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          {!collapsed && (
+            <div>
+              <div className="text-2xl font-black tracking-tight leading-none">
+                tour<span className="text-amber-400">flo</span>
+              </div>
+              <div className="mt-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <ShieldCheck size={12} className="shrink-0 text-amber-400" />
+                <span>Partner Portal</span>
+              </div>
+            </div>
+          )}
 
+          {/* Desktop Collapse Button */}
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden rounded-xl bg-white/10 p-2 text-slate-200 transition hover:bg-amber-400 hover:text-[#0B1F3A] lg:inline-flex"
+          >
+            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+
+          {/* Mobile Close Button */}
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 hover:bg-gray-100 lg:hidden"
             aria-label="Close menu"
+            className="rounded-xl bg-white/10 p-2 text-white transition hover:bg-white/20 lg:hidden"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Main Menu
-          </p>
+        {/* Navigation Groups */}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+          {MENU_GROUPS.map((group) => (
+            <div key={group.title}>
+              {!collapsed && (
+                <p className="mb-2 px-2.5 text-[10px] font-extrabold tracking-widest text-slate-400">
+                  {group.title}
+                </p>
+              )}
 
-          {menuItems.map((item) => {
-            const Icon = item.icon;
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
 
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                  }`
-                }
-              >
-                <Icon size={19} />
-                {item.label}
-              </NavLink>
-            );
-          })}
+                  return (
+                    <NavLink
+                      key={item.path}
+                      to={item.path}
+                      end={item.end}
+                      title={collapsed ? item.label : undefined}
+                      onClick={onClose}
+                      className={({ isActive }) =>
+                        `group flex items-center rounded-xl transition-all duration-150 ${
+                          collapsed
+                            ? 'justify-center p-2.5'
+                            : 'gap-2.5 px-3 py-2.5 text-left'
+                        } ${
+                          isActive
+                            ? 'bg-amber-400 font-extrabold text-[#0B1F3A] shadow-xs'
+                            : 'font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white'
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            size={17}
+                            strokeWidth={isActive ? 2.5 : 2}
+                            className="shrink-0"
+                          />
+
+                          {!collapsed && (
+                            <>
+                              <span className="flex-1 truncate text-xs">
+                                {item.label}
+                              </span>
+                              {isActive && (
+                                <ChevronRight size={14} strokeWidth={2.5} />
+                              )}
+                            </>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className="border-t p-4">
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-red-600 hover:bg-red-50"
-          >
-            <LogOut size={19} />
-            Logout
-          </button>
+        {/* Bottom Partner Profile & Logout */}
+        <div className="border-t border-white/10 p-3">
+          {!collapsed ? (
+            <>
+              <div className="mb-2.5 flex items-center gap-2.5 rounded-xl bg-white/[0.06] p-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-xs font-black text-[#0B1F3A]">
+                  {initial}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-extrabold text-white">
+                    {partnerName}
+                  </p>
+                  <p className="truncate text-[10px] text-slate-400">
+                    {partnerEmail}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onLogout}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2.5 text-xs font-extrabold text-rose-200 transition hover:bg-rose-500/20"
+              >
+                <LogOut size={14} />
+                <span>Logout</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Logout"
+              className="flex w-full items-center justify-center rounded-xl border border-rose-400/25 bg-rose-500/10 p-2.5 text-rose-200 transition hover:bg-rose-500/20"
+            >
+              <LogOut size={16} />
+            </button>
+          )}
         </div>
       </aside>
     </>

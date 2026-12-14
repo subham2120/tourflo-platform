@@ -1,7 +1,5 @@
-
 import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 
 import HomePage from '../features/marketing/pages/HomePage';
 import AvailableRoutesPage from '../features/routes/pages/AvailableRoutesPage';
@@ -26,6 +24,8 @@ import PartnerLoginPage from '../features/partner/pages/PartnerLoginPage';
 import PartnerDashboardPage from '../features/partner/pages/PartnerDashboardPage';
 import PartnerLayout from '../features/partner/layout/PartnerLayout';
 import PartnerVehiclesPage from '../features/partner/pages/PartnerVehiclesPage';
+import AddVehiclePage from '../features/partner/pages/AddVehiclePage';
+import VehicleDetailsPage from '../features/partner/pages/VehicleDetailsPage';
 
 export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
   const location = useLocation();
@@ -35,51 +35,46 @@ export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
   }, [location.pathname]);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -14 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-      >
-        <Routes location={location}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route
-            path="/routes"
-            element={<AvailableRoutesPage refreshTrigger={refreshTrigger} />}
-          />
-          <Route path="/rentals" element={<RentalsPage />} />
-          <Route path="/luxe-cabs" element={<LuxeCabsPage />} />
-          <Route path="/corporate" element={<CorporatePage />} />
-          <Route path="/corporate-pass" element={<CorporatePassPage />} />
-          <Route path="/ads" element={<AdsPage />} />
-          <Route path="/careers" element={<CareersPage />} />
+    <Routes location={location}>
+      {/* Marketing & Public Routes */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/how-it-works" element={<HowItWorksPage />} />
+      <Route
+        path="/routes"
+        element={<AvailableRoutesPage refreshTrigger={refreshTrigger} />}
+      />
+      <Route path="/rentals" element={<RentalsPage />} />
+      <Route path="/luxe-cabs" element={<LuxeCabsPage />} />
+      <Route path="/corporate" element={<CorporatePage />} />
+      <Route path="/corporate-pass" element={<CorporatePassPage />} />
+      <Route path="/ads" element={<AdsPage />} />
+      <Route path="/careers" element={<CareersPage />} />
 
-          <Route
-            path="/book"
-            element={<ProtectedBookRoute onBookingUpdated={onBookingUpdated} />}
-          />
+      {/* Customer Booking & Auth Routes */}
+      <Route
+        path="/book"
+        element={<ProtectedBookRoute onBookingUpdated={onBookingUpdated} />}
+      />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
 
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
+      {/* Admin Routes */}
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route path="/admin" element={<AdminDashboardPage />} />
 
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin" element={<AdminDashboardPage />} />
+      {/* Partner Routes (Sidebar & Header stay fixed without re-rendering) */}
+      <Route path="/partner/login" element={<PartnerLoginPage />} />
+      <Route path="/partner" element={<PartnerLayout />}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<PartnerDashboardPage />} />
+        <Route path="vehicles" element={<PartnerVehiclesPage />} />
+        <Route path="vehicles/add" element={<AddVehiclePage />} />
+        <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
+      </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-
-          <Route path="/partner/login" element={<PartnerLoginPage />} />
-
-          <Route path="/partner" element={<PartnerLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<PartnerDashboardPage />} />
-            <Route path="vehicles" element={<PartnerVehiclesPage />} />
-          </Route>
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+      {/* Fallback Route */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
