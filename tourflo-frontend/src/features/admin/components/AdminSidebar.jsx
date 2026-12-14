@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  FileCheck,
 } from 'lucide-react';
 
 const NAV_GROUPS = [
@@ -39,6 +40,7 @@ const NAV_GROUPS = [
       { id: 'buses', label: 'Bus Register', shortLabel: 'Buses', icon: BusFront },
       { id: 'assignments', label: 'Daily Assignment', shortLabel: 'Assign', icon: ClipboardCheck },
       { id: 'routes', label: 'Manage Routes', shortLabel: 'Routes', icon: Route },
+      {id: 'owners', label: 'Owners & Documents',shortLabel: 'Owners',icon: FileCheck,},
     ],
   },
   {

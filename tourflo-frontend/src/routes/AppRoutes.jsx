@@ -22,6 +22,11 @@ import AdminDashboardPage from '../features/admin/pages/AdminDashboardPage';
 
 import ProtectedBookRoute from './ProtectedBookRoute';
 
+import PartnerLoginPage from '../features/partner/pages/PartnerLoginPage';
+import PartnerDashboardPage from '../features/partner/pages/PartnerDashboardPage';
+import PartnerLayout from '../features/partner/layout/PartnerLayout';
+import PartnerVehiclesPage from '../features/partner/pages/PartnerVehiclesPage';
+
 export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
   const location = useLocation();
 
@@ -65,6 +70,14 @@ export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
           <Route path="/admin" element={<AdminDashboardPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
+
+          <Route path="/partner/login" element={<PartnerLoginPage />} />
+
+          <Route path="/partner" element={<PartnerLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<PartnerDashboardPage />} />
+            <Route path="vehicles" element={<PartnerVehiclesPage />} />
+          </Route>
         </Routes>
       </motion.div>
     </AnimatePresence>

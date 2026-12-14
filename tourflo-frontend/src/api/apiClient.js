@@ -15,10 +15,20 @@ apiClient.interceptors.request.use((config) => {
     ? localStorage.getItem('tourflo_admin_token')
     : localStorage.getItem('tourflo_user_token');
 
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
+
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+
 });
+
 
 export default apiClient;

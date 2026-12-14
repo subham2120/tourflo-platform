@@ -34,6 +34,7 @@ import RentalOccasionsPanel from '../components/RentalOccasionsPanel';
 import DriverManagementPanel from '../components/DriverManagementPanel';
 import BusManagementPanel from '../components/BusManagementPanel';
 import BusAssignmentPanel from '../components/BusAssignmentPanel';
+import OwnerManagementPanel from '../components/OwnerManagementPanel';
 
 const PAGE_SIZE = 6;
 
@@ -1289,6 +1290,7 @@ export default function AdminDashboardPage() {
           {activeTab === 'drivers' && <DriverManagementPanel />}
           {activeTab === 'buses' && <BusManagementPanel />}
           {activeTab === 'assignments' && <BusAssignmentPanel />}
+          {activeTab === 'owners' && <OwnerManagementPanel />}
 
           {/* ==================================================================
               TAB 3: BOOKINGS & PAYMENTS
