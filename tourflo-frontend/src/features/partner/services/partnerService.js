@@ -8,13 +8,28 @@ const partnerService = {
 
   getDocuments: () => apiClient.get('/owner/documents'),
 
+  getDrivers: () => apiClient.get('/owner/drivers'),
+
+  getDriver: (id) => apiClient.get(`/owner/drivers/${id}`),
+
+  createDriver: (driver) => apiClient.post('/owner/drivers', driver),
+
   createVehicle: (vehicle) =>
     apiClient.post('/owner/vehicles', vehicle),
 
   uploadDocument: (documentType, file, vehicleId) => {
     const formData = new FormData();
     formData.append('documentType', documentType);
-    formData.append('vehicleId', vehicleId);
+    if (vehicleId) formData.append('vehicleId', vehicleId);
+    formData.append('file', file);
+
+    return apiClient.post('/owner/documents', formData);
+  },
+
+  uploadDriverDocument: (driverId, documentType, file) => {
+    const formData = new FormData();
+    formData.append('documentType', documentType);
+    formData.append('driverId', driverId);
     formData.append('file', file);
 
     return apiClient.post('/owner/documents', formData);
@@ -22,8 +37,8 @@ const partnerService = {
 
   downloadDocument: (documentId) =>
     apiClient.get(`/owner/documents/${documentId}/download`, {
-      responseType: 'blob'
-    })
+      responseType: 'blob',
+    }),
 };
 
 export default partnerService;

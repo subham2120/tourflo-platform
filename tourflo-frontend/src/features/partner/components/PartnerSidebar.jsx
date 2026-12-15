@@ -12,6 +12,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  CalendarDays,
+  Wallet,
+  CreditCard,
+  BarChart3,
+  Bell,
+  UserRound,
+  LifeBuoy,
 } from 'lucide-react';
 
 const MENU_GROUPS = [
@@ -24,10 +31,16 @@ const MENU_GROUPS = [
         icon: LayoutDashboard,
         end: true,
       },
+      {
+        label: 'Bookings',
+        path: '/partner/bookings',
+        icon: CalendarDays,
+        comingSoon: true,
+      },
     ],
   },
   {
-    title: 'FLEET & COMPLIANCE',
+    title: 'FLEET & TEAM',
     items: [
       {
         label: 'My Vehicles',
@@ -42,16 +55,62 @@ const MENU_GROUPS = [
         end: true,
       },
       {
+        label: 'Drivers',
+        path: '/partner/drivers',
+        icon: Users,
+        end: true,
+      },
+      {
         label: 'Documents',
         path: '/partner/documents',
         icon: FileText,
         end: true,
       },
+    ],
+  },
+  {
+    title: 'FINANCE & REPORTS',
+    items: [
       {
-        label: 'Drivers',
-        path: '/partner/drivers',
-        icon: Users,
-        end: true,
+        label: 'My Earnings',
+        path: '/partner/earnings',
+        icon: Wallet,
+        comingSoon: true,
+      },
+      {
+        label: 'Payments & Settlements',
+        path: '/partner/settlements',
+        icon: CreditCard,
+        comingSoon: true,
+      },
+      {
+        label: 'Reports & Analytics',
+        path: '/partner/reports',
+        icon: BarChart3,
+        comingSoon: true,
+      },
+    ],
+  },
+  {
+    title: 'ACCOUNT',
+    items: [
+      {
+        label: 'Notifications',
+        path: '/partner/notifications',
+        icon: Bell,
+        comingSoon: true,
+      },
+      {
+        label: 'My Profile',
+        path: '/partner/profile',
+        icon: UserRound,
+        comingSoon: true,
+      },
+      {
+        label: 'Help & Support',
+        path: '/partner/support',
+        icon: LifeBuoy,
+        comingSoon: true,
       },
     ],
   },
@@ -91,15 +150,13 @@ export default function PartnerSidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#0B1F3A] text-white select-none transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        } ${collapsed ? 'lg:w-[74px]' : 'w-[256px]'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#0B1F3A] text-white select-none transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'
+          } ${collapsed ? 'lg:w-[74px]' : 'w-[256px]'}`}
       >
         {/* Top Brand Header */}
         <div
-          className={`flex h-16 items-center border-b border-white/10 ${
-            collapsed ? 'justify-center px-2' : 'justify-between px-4'
-          }`}
+          className={`flex h-16 items-center border-b border-white/10 ${collapsed ? 'justify-center px-2' : 'justify-between px-4'
+            }`}
         >
           {!collapsed && (
             <div>
@@ -148,6 +205,36 @@ export default function PartnerSidebar({
                 {group.items.map((item) => {
                   const Icon = item.icon;
 
+                  const itemClass = `group flex items-center rounded-xl transition-all duration-150 ${collapsed
+                      ? 'justify-center p-2.5'
+                      : 'gap-2.5 px-3 py-2.5 text-left'
+                    }`;
+
+                  if (item.comingSoon) {
+                    return (
+                      <div
+                        key={item.path}
+                        title={collapsed ? `${item.label} - Coming Soon` : item.label}
+                        aria-disabled="true"
+                        className={`${itemClass} cursor-not-allowed text-slate-400 opacity-70`}
+                      >
+                        <Icon size={17} className="shrink-0" />
+
+                        {!collapsed && (
+                          <>
+                            <span className="flex-1 truncate text-xs font-semibold">
+                              {item.label}
+                            </span>
+
+                            <span className="rounded-md bg-white/10 px-1.5 py-1 text-[9px] font-bold text-amber-300">
+                              SOON
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  }
+
                   return (
                     <NavLink
                       key={item.path}
@@ -156,14 +243,9 @@ export default function PartnerSidebar({
                       title={collapsed ? item.label : undefined}
                       onClick={onClose}
                       className={({ isActive }) =>
-                        `group flex items-center rounded-xl transition-all duration-150 ${
-                          collapsed
-                            ? 'justify-center p-2.5'
-                            : 'gap-2.5 px-3 py-2.5 text-left'
-                        } ${
-                          isActive
-                            ? 'bg-amber-400 font-extrabold text-[#0B1F3A] shadow-xs'
-                            : 'font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white'
+                        `${itemClass} ${isActive
+                          ? 'bg-amber-400 font-extrabold text-[#0B1F3A] shadow-xs'
+                          : 'font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white'
                         }`
                       }
                     >
@@ -180,6 +262,7 @@ export default function PartnerSidebar({
                               <span className="flex-1 truncate text-xs">
                                 {item.label}
                               </span>
+
                               {isActive && (
                                 <ChevronRight size={14} strokeWidth={2.5} />
                               )}

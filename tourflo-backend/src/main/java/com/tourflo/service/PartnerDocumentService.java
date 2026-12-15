@@ -28,6 +28,8 @@ public class PartnerDocumentService {
     private final OwnerVehicleRepository vehicleRepository;
     private final PartnerDocumentRepository documentRepository;
 
+    private final DriverRepository driverRepository;
+
     @Value("${app.upload.dir:./private-uploads}")
     private String uploadDirectory;
 
@@ -40,76 +42,109 @@ public class PartnerDocumentService {
     private static final Set<String> VEHICLE_DOCS =
             Set.of("RC", "INSURANCE", "PERMIT", "FITNESS", "PUC", "VEHICLE_PHOTO");
 
+    private static final Set<String> DRIVER_DOCS =
+            Set.of("DRIVER_PHOTO", "DRIVING_LICENSE", "DRIVER_ID_PROOF");
+
+
     @Transactional
     public PartnerDocument upload(
             AppUser user,
             String documentType,
             Long vehicleId,
             MultipartFile file) {
+        return upload(user, documentType, vehicleId, null, file);
+    }
+
+    @Transactional
+    public PartnerDocument upload(
+            AppUser user,
+            String documentType,
+            Long vehicleId,
+            Long driverId,
+            MultipartFile file) {
 
         OwnerProfile owner = ownerRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Create owner profile first."
-                ));
+                        HttpStatus.BAD_REQUEST, "Create owner profile first."));
 
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Please select a document."
-            );
+                    HttpStatus.BAD_REQUEST, "Please select a document.");
         }
 
         if (file.getSize() > 10L * 1024 * 1024) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Maximum file size is 10 MB."
-            );
+                    HttpStatus.BAD_REQUEST, "Maximum file size is 10 MB.");
+        }
+
+        if (vehicleId != null && driverId != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Upload document for either vehicle or driver, not both.");
         }
 
         String type = documentType == null
                 ? "" : documentType.trim().toUpperCase(Locale.ROOT);
 
         OwnerVehicle vehicle = null;
+        Driver driver = null;
 
-        if (vehicleId == null) {
-            if (!OWNER_DOCS.contains(type)) {
+        if (driverId != null) {
+            if (!DRIVER_DOCS.contains(type)) {
                 throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Invalid owner document type."
-                );
+                        HttpStatus.BAD_REQUEST, "Invalid driver document type.");
             }
-        } else {
+
+            driver = driverRepository.findById(driverId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Driver not found."));
+
+            if (driver.getOwner() == null
+                    || !driver.getOwner().getId().equals(owner.getId())
+                    || !"OWNER".equalsIgnoreCase(driver.getSourceType())) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "This driver does not belong to you.");
+            }
+
+        } else if (vehicleId != null) {
             if (!VEHICLE_DOCS.contains(type)) {
                 throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Invalid vehicle document type."
-                );
+                        HttpStatus.BAD_REQUEST, "Invalid vehicle document type.");
             }
 
             vehicle = vehicleRepository.findById(vehicleId)
                     .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Vehicle not found."
-                    ));
+                            HttpStatus.NOT_FOUND, "Vehicle not found."));
 
             if (!vehicle.getOwner().getId().equals(owner.getId())) {
                 throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN, "This vehicle does not belong to you."
-                );
+                        HttpStatus.FORBIDDEN,
+                        "This vehicle does not belong to you.");
             }
+
+        } else if (!OWNER_DOCS.contains(type)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid owner document type.");
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_TYPES.contains(contentType.toLowerCase())) {
+        if (contentType == null
+                || !ALLOWED_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Only PDF, JPG and PNG files are allowed."
-            );
+                    HttpStatus.BAD_REQUEST,
+                    "Only PDF, JPG and PNG files are allowed.");
         }
 
         String originalName = Paths.get(
-                file.getOriginalFilename() == null ? "document" : file.getOriginalFilename()
+                file.getOriginalFilename() == null
+                        ? "document" : file.getOriginalFilename()
         ).getFileName().toString();
 
         String extension = getExtension(originalName);
         if (!Set.of("pdf", "jpg", "jpeg", "png").contains(extension)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid file extension."
-            );
+                    HttpStatus.BAD_REQUEST, "Invalid file extension.");
         }
 
         String storedName = UUID.randomUUID() + "." + extension;
@@ -118,8 +153,7 @@ public class PartnerDocumentService {
 
         if (!destination.startsWith(directory)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid file path."
-            );
+                    HttpStatus.BAD_REQUEST, "Invalid file path.");
         }
 
         try {
@@ -127,14 +161,15 @@ public class PartnerDocumentService {
             file.transferTo(destination);
         } catch (IOException ex) {
             throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not save document."
-            );
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not save document.");
         }
 
         try {
             PartnerDocument document = new PartnerDocument();
             document.setOwner(owner);
             document.setVehicle(vehicle);
+            document.setDriver(driver);
             document.setDocumentType(type);
             document.setOriginalFileName(originalName);
             document.setStoredFileName(storedName);
@@ -143,13 +178,16 @@ public class PartnerDocumentService {
             document.setVerificationStatus("PENDING");
 
             return documentRepository.save(document);
+
         } catch (RuntimeException ex) {
             try {
                 Files.deleteIfExists(destination);
-            } catch (IOException ignored) {}
+            } catch (IOException ignored) {
+            }
             throw ex;
         }
     }
+
 
     @Transactional(readOnly = true)
     public List<PartnerDocument> getMyDocuments(AppUser user) {

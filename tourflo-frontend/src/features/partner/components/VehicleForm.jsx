@@ -108,31 +108,34 @@ export default function VehicleForm({ onSubmit, saving = false }) {
         registrationNumber: vehicle.registrationNumber.trim().toUpperCase(),
         seatingCapacity: Number(vehicle.seatingCapacity),
         manufacturingYear: Number(vehicle.manufacturingYear),
+        purchaseDate: vehicle.purchaseDate || null,
       },
       documents: files,
     });
   };
 
   const inputClass =
-    'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B1F3A] outline-none transition focus:border-[#0B1F3A] focus:ring-2 focus:ring-amber-400/30';
+    'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0B1F3A] outline-none transition focus:border-amber-400';
 
-  const labelClass = 'text-xs font-extrabold uppercase tracking-wide text-slate-600';
+  const labelClass = 'text-[11px] font-bold text-slate-600';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {/* 1. Vehicle Information */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-        <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-          <div className="rounded-xl bg-[#0B1F3A] p-2.5 text-amber-400">
-            <CarFront size={20} />
+      <section className="rounded-2xl border border-slate-300 bg-white p-4 sm:p-5">
+        <div className="mb-3.5 flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-amber-400">
+            <CarFront size={18} />
           </div>
           <div>
-            <h2 className="text-base font-extrabold text-[#0B1F3A]">Vehicle Information</h2>
-            <p className="text-xs text-slate-500">Enter accurate RC &amp; fleet specifications</p>
+            <h2 className="text-sm font-black text-[#0B1F3A]">Vehicle Information</h2>
+            <p className="text-[11px] text-slate-500">
+              Enter accurate RC &amp; fleet specifications
+            </p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className={labelClass}>Vehicle Category *</label>
             <select
@@ -232,8 +235,8 @@ export default function VehicleForm({ onSubmit, saving = false }) {
             <label className={labelClass}>Vehicle Purchase Date *</label>
             <div className="relative">
               <CalendarDays
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 mt-0.5 -translate-y-1/2 text-slate-400"
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 mt-0.5 -translate-y-1/2 text-slate-400"
               />
               <input
                 required
@@ -241,7 +244,7 @@ export default function VehicleForm({ onSubmit, saving = false }) {
                 value={vehicle.purchaseDate}
                 max={new Date().toISOString().split('T')[0]}
                 onChange={(e) => updateVehicle('purchaseDate', e.target.value)}
-                className={`${inputClass} pl-10`}
+                className={`${inputClass} pl-8`}
               />
             </div>
           </div>
@@ -249,26 +252,26 @@ export default function VehicleForm({ onSubmit, saving = false }) {
       </section>
 
       {/* 2. Vehicle Documents */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-amber-100 p-2.5 text-amber-800">
-              <FileText size={20} />
+      <section className="rounded-2xl border border-slate-300 bg-white p-4 sm:p-5">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+              <FileText size={18} />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#0B1F3A]">Vehicle Documents</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-sm font-black text-[#0B1F3A]">Vehicle Documents</h2>
+              <p className="text-[11px] text-slate-500">
                 PDF, JPG, or PNG · Max 10MB per file
               </p>
             </div>
           </div>
 
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-extrabold text-[#0B1F3A]">
+          <span className="rounded-full bg-[#0B1F3A] px-3 py-1 text-[11px] font-extrabold text-amber-400">
             {Object.keys(files).length} / {documentFields.length} Uploaded
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {documentFields.map((doc) => {
             const uploadedList = files[doc.type] || [];
             const hasFiles = uploadedList.length > 0;
@@ -276,7 +279,7 @@ export default function VehicleForm({ onSubmit, saving = false }) {
             return (
               <div
                 key={doc.type}
-                className={`rounded-xl border p-4 transition ${
+                className={`rounded-xl border p-3 transition ${
                   hasFiles
                     ? 'border-emerald-300 bg-emerald-50/20'
                     : 'border-slate-200 bg-white'
@@ -287,22 +290,22 @@ export default function VehicleForm({ onSubmit, saving = false }) {
                     {doc.label} *
                   </span>
                   {hasFiles && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                      <CheckCircle2 size={13} /> Ready
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700">
+                      <CheckCircle2 size={12} /> Ready
                     </span>
                   )}
                 </div>
 
-                <label className="mt-2.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-[#F8FAFC] p-4 text-center transition hover:border-amber-400 hover:bg-amber-50/30">
-                  <Upload size={19} className="text-[#0B1F3A]" />
-                  <span className="mt-1.5 text-xs font-bold text-[#0B1F3A]">
+                <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-3 text-center transition hover:border-amber-400 hover:bg-amber-50/30">
+                  <Upload size={16} className="text-[#0B1F3A]" />
+                  <span className="mt-1 text-[11px] font-extrabold text-[#0B1F3A]">
                     {hasFiles
                       ? doc.multiple
                         ? 'Add more photos'
                         : 'Replace file'
                       : 'Click to upload'}
                   </span>
-                  <span className="mt-0.5 text-[11px] text-slate-400">
+                  <span className="text-[10px] text-slate-400">
                     {doc.multiple ? 'Multiple JPG/PNG allowed' : 'Single PDF, JPG or PNG'}
                   </span>
 
@@ -319,11 +322,11 @@ export default function VehicleForm({ onSubmit, saving = false }) {
                 </label>
 
                 {uploadedList.length > 0 && (
-                  <div className="mt-2.5 space-y-1.5">
+                  <div className="mt-2 space-y-1">
                     {uploadedList.map((file, index) => (
                       <div
                         key={`${file.name}-${index}`}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px]"
                       >
                         <span className="truncate font-semibold text-emerald-800">
                           {file.name}
@@ -334,7 +337,7 @@ export default function VehicleForm({ onSubmit, saving = false }) {
                           aria-label={`Remove ${file.name}`}
                           className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                         >
-                          <X size={13} />
+                          <X size={12} />
                         </button>
                       </div>
                     ))}
@@ -347,14 +350,14 @@ export default function VehicleForm({ onSubmit, saving = false }) {
       </section>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-bold text-rose-700">
-          <AlertCircle size={16} className="shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+          <AlertCircle size={15} className="shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Submit Actions */}
-      <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+      <div className="flex flex-col-reverse justify-end gap-2.5 sm:flex-row">
         <button
           type="button"
           onClick={() => {
@@ -362,7 +365,7 @@ export default function VehicleForm({ onSubmit, saving = false }) {
             setFiles({});
             setError('');
           }}
-          className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+          className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
         >
           Reset Form
         </button>
@@ -370,7 +373,7 @@ export default function VehicleForm({ onSubmit, saving = false }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-amber-400 px-6 py-3 text-xs sm:text-sm font-extrabold text-[#0B1F3A] shadow-xs hover:bg-amber-300 disabled:opacity-50 transition"
+          className="rounded-xl border border-amber-500 bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-[#0B1F3A] transition hover:bg-amber-300 disabled:opacity-50"
         >
           {saving ? 'Submitting...' : 'Register Vehicle & Documents'}
         </button>

@@ -17,4 +17,5 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
     List<Driver> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
     Optional<Driver> findByIdAndOwnerId(Long id, Long ownerId);
+
 }

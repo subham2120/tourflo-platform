@@ -24,6 +24,7 @@ public class OwnerDocumentController {
             Long id,
             Long ownerId,
             Long vehicleId,
+            Long driverId,
             String documentType,
             String originalFileName,
             String contentType,
@@ -37,14 +38,18 @@ public class OwnerDocumentController {
             @AuthenticationPrincipal AppUser user,
             @RequestParam String documentType,
             @RequestParam(required = false) Long vehicleId,
+            @RequestParam(required = false) Long driverId,
             @RequestParam("file") MultipartFile file) {
 
-        return toResponse(service.upload(user, documentType, vehicleId, file));
+        return toResponse(
+                service.upload(user, documentType, vehicleId, driverId, file)
+        );
     }
 
     @GetMapping
     public List<DocumentResponse> myDocuments(
             @AuthenticationPrincipal AppUser user) {
+
         return service.getMyDocuments(user).stream()
                 .map(this::toResponse)
                 .toList();
@@ -60,7 +65,8 @@ public class OwnerDocumentController {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"" + resource.getFilename() + "\"")
+                        "attachment; filename=\"" +
+                                resource.getFilename() + "\"")
                 .body(resource);
     }
 
@@ -69,6 +75,7 @@ public class OwnerDocumentController {
                 d.getId(),
                 d.getOwner().getId(),
                 d.getVehicle() == null ? null : d.getVehicle().getId(),
+                d.getDriver() == null ? null : d.getDriver().getId(),
                 d.getDocumentType(),
                 d.getOriginalFileName(),
                 d.getContentType(),

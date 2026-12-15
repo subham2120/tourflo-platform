@@ -26,6 +26,8 @@ import PartnerLayout from '../features/partner/layout/PartnerLayout';
 import PartnerVehiclesPage from '../features/partner/pages/PartnerVehiclesPage';
 import AddVehiclePage from '../features/partner/pages/AddVehiclePage';
 import VehicleDetailsPage from '../features/partner/pages/VehicleDetailsPage';
+import PartnerDriversPage from '../features/partner/pages/PartnerDriversPage.jsx';
+import PartnerDocumentsPage from '../features/partner/pages/PartnerDocumentsPage.jsx';
 
 export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
   const location = useLocation();
@@ -64,13 +66,17 @@ export default function AppRoutes({ refreshTrigger, onBookingUpdated }) {
       <Route path="/admin" element={<AdminDashboardPage />} />
 
       {/* Partner Routes (Sidebar & Header stay fixed without re-rendering) */}
+      {/* Partner Routes */}
       <Route path="/partner/login" element={<PartnerLoginPage />} />
+
       <Route path="/partner" element={<PartnerLayout />}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<PartnerDashboardPage />} />
         <Route path="vehicles" element={<PartnerVehiclesPage />} />
         <Route path="vehicles/add" element={<AddVehiclePage />} />
         <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
+        <Route path="drivers" element={<PartnerDriversPage />} />
+        <Route path="documents" element={<PartnerDocumentsPage />} />
       </Route>
 
       {/* Fallback Route */}

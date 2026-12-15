@@ -20,6 +20,11 @@ public class PartnerDocument {
     @JoinColumn(name = "vehicle_id")
     private OwnerVehicle vehicle;
 
+    // New: link document to a driver
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
+
     @Column(nullable = false, length = 40)
     private String documentType;
 
@@ -45,23 +50,36 @@ public class PartnerDocument {
     private LocalDateTime uploadedAt = LocalDateTime.now();
 
     public Long getId() { return id; }
+
     public OwnerProfile getOwner() { return owner; }
     public void setOwner(OwnerProfile owner) { this.owner = owner; }
+
     public OwnerVehicle getVehicle() { return vehicle; }
     public void setVehicle(OwnerVehicle vehicle) { this.vehicle = vehicle; }
+
+    public Driver getDriver() { return driver; }
+    public void setDriver(Driver driver) { this.driver = driver; }
+
     public String getDocumentType() { return documentType; }
     public void setDocumentType(String documentType) { this.documentType = documentType; }
+
     public String getOriginalFileName() { return originalFileName; }
     public void setOriginalFileName(String originalFileName) { this.originalFileName = originalFileName; }
+
     public String getStoredFileName() { return storedFileName; }
     public void setStoredFileName(String storedFileName) { this.storedFileName = storedFileName; }
+
     public String getContentType() { return contentType; }
     public void setContentType(String contentType) { this.contentType = contentType; }
+
     public Long getFileSize() { return fileSize; }
     public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+
     public String getVerificationStatus() { return verificationStatus; }
     public void setVerificationStatus(String verificationStatus) { this.verificationStatus = verificationStatus; }
+
     public String getAdminRemarks() { return adminRemarks; }
     public void setAdminRemarks(String adminRemarks) { this.adminRemarks = adminRemarks; }
+
     public LocalDateTime getUploadedAt() { return uploadedAt; }
 }

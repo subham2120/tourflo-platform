@@ -19,11 +19,13 @@ public class AdminDocumentController {
 
     @GetMapping
     public List<OwnerDocumentController.DocumentResponse> allDocuments() {
+
         return service.getAllDocuments().stream()
                 .map(d -> new OwnerDocumentController.DocumentResponse(
                         d.getId(),
                         d.getOwner().getId(),
                         d.getVehicle() == null ? null : d.getVehicle().getId(),
+                        d.getDriver() == null ? null : d.getDriver().getId(),
                         d.getDocumentType(),
                         d.getOriginalFileName(),
                         d.getContentType(),
@@ -36,6 +38,7 @@ public class AdminDocumentController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<Resource> download(@PathVariable Long id) {
+
         Resource resource = service.downloadAdminDocument(id);
 
         return ResponseEntity.ok()
@@ -51,8 +54,7 @@ public class AdminDocumentController {
     ) {}
 
     @PutMapping("/{id}/verification")
-    public PartnerDocumentService.AdminDocumentVerificationResponse
-    verifyDocument(
+    public PartnerDocumentService.AdminDocumentVerificationResponse verifyDocument(
             @PathVariable Long id,
             @RequestBody DocumentVerificationRequest request
     ) {

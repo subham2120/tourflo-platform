@@ -1,9 +1,11 @@
-
 package com.tourflo.controller;
 
-import com.tourflo.entity.Driver;
+import com.tourflo.dto.AdminDriverDtos.DriverRequest;
+import com.tourflo.dto.AdminDriverDtos.DriverResponse;
+import com.tourflo.dto.AdminDriverDtos.VerificationRequest;
 import com.tourflo.service.DriverService;
-import org.springframework.security.access.prepost.PreAuthorize;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,37 +20,60 @@ public class DriverController {
         this.driverService = driverService;
     }
 
+    // Get all drivers: Tourflo + Owner
     @GetMapping
-    public List<Driver> getAllDrivers() {
+    public List<DriverResponse> getAllDrivers() {
         return driverService.getAllDrivers();
     }
 
+    // Get active drivers
     @GetMapping("/active")
-    public List<Driver> getActiveDrivers() {
+    public List<DriverResponse> getActiveDrivers() {
         return driverService.getActiveDrivers();
     }
 
+    // Get one driver's complete details
     @GetMapping("/{id}")
-    public Driver getDriver(@PathVariable Long id) {
+    public DriverResponse getDriver(@PathVariable Long id) {
         return driverService.getDriverById(id);
     }
 
+    // Create Tourflo internal driver
     @PostMapping
-    public Driver createDriver(@RequestBody Driver driver) {
-        return driverService.createDriver(driver);
+    @ResponseStatus(HttpStatus.CREATED)
+    public DriverResponse createDriver(
+            @RequestBody DriverRequest request
+    ) {
+        return driverService.createDriver(request);
     }
 
+    // Update driver profile
     @PutMapping("/{id}")
-    public Driver updateDriver(
+    public DriverResponse updateDriver(
             @PathVariable Long id,
-            @RequestBody Driver driver) {
-        return driverService.updateDriver(id, driver);
+            @RequestBody DriverRequest request
+    ) {
+        return driverService.updateDriver(id, request);
     }
 
+    // Activate / deactivate driver
     @PutMapping("/{id}/status")
-    public Driver updateStatus(
+    public DriverResponse updateStatus(
             @PathVariable Long id,
-            @RequestParam String status) {
-        return driverService.updateDriverStatus(id, status.toUpperCase());
+            @RequestParam String status
+    ) {
+        return driverService.updateDriverStatus(id, status);
+    }
+
+    // Approve / reject driver verification
+    @PutMapping("/{id}/verification")
+    public DriverResponse updateVerification(
+            @PathVariable Long id,
+            @RequestBody VerificationRequest request
+    ) {
+        return driverService.updateVerification(
+                id,
+                request.verificationStatus()
+        );
     }
 }
