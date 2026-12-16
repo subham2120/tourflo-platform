@@ -53,12 +53,6 @@ const NAV_GROUPS = [
         shortLabel: 'Bookings',
         icon: Ticket,
       },
-      {
-        id: 'routes',
-        label: 'Manage Routes',
-        shortLabel: 'Routes',
-        icon: Route,
-      },
     ],
   },
 
@@ -92,8 +86,14 @@ const NAV_GROUPS = [
       },
       {
         id: 'owners',
-        label: 'Owners & Documents',
+        label: 'Partner Owners',
         shortLabel: 'Owners',
+        icon: Users,
+      },
+      {
+        id: 'documents',
+        label: 'Document Verification',
+        shortLabel: 'Documents',
         icon: FileCheck,
       },
     ],
@@ -255,8 +255,8 @@ function SidebarContent({
       {/* Brand Header */}
       <div
         className={`flex items-center border-b border-white/10 py-4 ${collapsed && !isMobile
-            ? 'justify-center px-2'
-            : 'justify-between px-4'
+          ? 'justify-center px-2'
+          : 'justify-between px-4'
           }`}
       >
         {(!collapsed || isMobile) && (
@@ -374,8 +374,8 @@ function SidebarContent({
                       const badgeCount = badges[item.id];
 
                       const itemClass = `group relative flex w-full items-center rounded-xl transition-all duration-150 ${collapsed && !isMobile
-                          ? 'justify-center p-2.5'
-                          : 'gap-2.5 px-3 py-2.5 text-left'
+                        ? 'justify-center p-2.5'
+                        : 'gap-2.5 px-3 py-2.5 text-left'
                         }`;
 
                       {/* Future Modules */ }
@@ -431,8 +431,8 @@ function SidebarContent({
                             }
                           }}
                           className={`${itemClass} ${active
-                              ? 'bg-amber-400 text-[#0B1F3A] font-extrabold shadow-sm'
-                              : 'text-slate-300 font-semibold hover:bg-white/[0.08] hover:text-white'
+                            ? 'bg-amber-400 text-[#0B1F3A] font-extrabold shadow-sm'
+                            : 'text-slate-300 font-semibold hover:bg-white/[0.08] hover:text-white'
                             }`}
                         >
                           <Icon
@@ -451,8 +451,8 @@ function SidebarContent({
                                 badgeCount !== null && (
                                   <span
                                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${active
-                                        ? 'bg-[#0B1F3A] text-amber-400'
-                                        : 'bg-white/10 text-slate-200'
+                                      ? 'bg-[#0B1F3A] text-amber-400'
+                                      : 'bg-white/10 text-slate-200'
                                       }`}
                                   >
                                     {badgeCount}

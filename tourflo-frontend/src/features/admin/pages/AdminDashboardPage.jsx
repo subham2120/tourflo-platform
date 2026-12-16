@@ -55,6 +55,10 @@ const TAB_INFO = {
     title: 'Partner Owners',
     subtitle: 'Verify fleet owners, KYC documents, and partner accounts.',
   },
+  documents: {
+    title: 'Document Verification',
+    subtitle: 'Review, approve or reject partner KYC, vehicle and driver documents.',
+  },
   payouts: {
     title: 'Partner Payouts & Settlements',
     subtitle: 'Track pending settlements, UTR references, and partner payout history.',
@@ -393,6 +397,10 @@ export default function AdminDashboardPage() {
       )}
       {activeTab === 'assignments' && <BusAssignmentPanel />}
       {activeTab === 'owners' && <OwnerManagementPanel />}
+
+      {activeTab === 'documents' && (
+        <OwnerManagementPanel mode="documents" />
+      )}
       {activeTab === 'rentals' && <RentalEnquiriesPanel />}
       {activeTab === 'fleet' && <RentalFleetPanel />}
       {activeTab === 'occasions' && <RentalOccasionsPanel />}
