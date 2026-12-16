@@ -13,9 +13,9 @@ import RentalEnquiriesPanel from '../components/RentalEnquiriesPanel';
 import RentalFleetPanel from '../components/RentalFleetPanel';
 import RentalOccasionsPanel from '../components/RentalOccasionsPanel';
 import DriverManagementPanel from '../components/DriverManagementPanel';
-import BusManagementPanel from '../components/BusManagementPanel';
-import BusAssignmentPanel from '../components/BusAssignmentPanel';
+import VehiclesManagementPanel from '../components/VehiclesManagementPanel';
 import OwnerManagementPanel from '../components/OwnerManagementPanel';
+import BusAssignmentPanel from '../components/BusAssignmentPanel';
 
 const getLocalDateString = () => {
   const now = new Date();
@@ -43,9 +43,9 @@ const TAB_INFO = {
     title: 'Driver Management',
     subtitle: 'Manage driver profiles, contact details, licenses and availability.',
   },
-  buses: {
-    title: 'Bus Register',
-    subtitle: 'Manage vehicle registration, bus models, seating capacity and fleet records.',
+  vehicles: {
+    title: 'Vehicle Management',
+    subtitle: 'Manage Tourflo fleet, partner vehicles and vehicle verification.',
   },
   assignments: {
     title: 'Bus Assignments',
@@ -90,7 +90,12 @@ export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const activeTab = searchParams.get('tab') || 'dashboard';
+  const requestedTab = searchParams.get('tab');
+
+  const activeTab =
+    requestedTab === 'buses'
+      ? 'vehicles'
+      : requestedTab || 'dashboard';
   const setActiveTab = useCallback(
     (tabId) => {
       setSearchParams({ tab: tabId }, { replace: true });
@@ -383,7 +388,9 @@ export default function AdminDashboardPage() {
       )}
 
       {activeTab === 'drivers' && <DriverManagementPanel />}
-      {activeTab === 'buses' && <BusManagementPanel />}
+      {activeTab === 'vehicles' && (
+        <VehiclesManagementPanel onSwitchTab={setActiveTab} />
+      )}
       {activeTab === 'assignments' && <BusAssignmentPanel />}
       {activeTab === 'owners' && <OwnerManagementPanel />}
       {activeTab === 'rentals' && <RentalEnquiriesPanel />}

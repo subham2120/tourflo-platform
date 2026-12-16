@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bus,
@@ -37,14 +36,14 @@ const getErrorMessage = (error) =>
   'Something went wrong. Please try again.';
 
 const Field = ({ label, children }) => (
-  <label className="block space-y-1.5">
-    <span className="text-sm font-medium text-slate-700">{label}</span>
+  <label className="block space-y-1">
+    <span className="text-[11px] font-bold text-slate-600">{label}</span>
     {children}
   </label>
 );
 
 const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10';
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0B1F3A] outline-none transition focus:border-amber-400';
 
 export default function BusAssignmentPanel() {
   const [assignments, setAssignments] = useState([]);
@@ -97,6 +96,31 @@ export default function BusAssignmentPanel() {
     loadData();
   }, [loadData]);
 
+  const closeAssignModal = useCallback(() => {
+    if (saving) return;
+    setShowAssignModal(false);
+    setAssignForm({ driverId: '', busId: '', startingKm: '' });
+  }, [saving]);
+
+  const closeReturnModal = useCallback(() => {
+    if (saving) return;
+    setReturningAssignment(null);
+    setReturnForm({ endingKm: '', remarks: '' });
+  }, [saving]);
+
+  // Close open modals on Escape key
+  useEffect(() => {
+    if (!showAssignModal && !returningAssignment) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (showAssignModal) closeAssignModal();
+        if (returningAssignment) closeReturnModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showAssignModal, returningAssignment, closeAssignModal, closeReturnModal]);
+
   const activeAssignments = useMemo(
     () => assignments.filter((item) => item.status === 'ASSIGNED'),
     [assignments]
@@ -120,15 +144,11 @@ export default function BusAssignmentPanel() {
       const registration = item.bus?.registrationNumber || '';
       const busName = item.bus?.busName || '';
 
-      return [driverName, phone, registration, busName]
-        .some((value) => String(value).toLowerCase().includes(query));
+      return [driverName, phone, registration, busName].some((value) =>
+        String(value).toLowerCase().includes(query)
+      );
     });
   }, [activeView, activeAssignments, returnedAssignments, search]);
-
-  const closeAssignModal = () => {
-    setShowAssignModal(false);
-    setAssignForm({ driverId: '', busId: '', startingKm: '' });
-  };
 
   const handleAssign = async (event) => {
     event.preventDefault();
@@ -154,7 +174,8 @@ export default function BusAssignmentPanel() {
         startingKm,
       });
 
-      closeAssignModal();
+      setShowAssignModal(false);
+      setAssignForm({ driverId: '', busId: '', startingKm: '' });
       setSuccess('Bus assigned successfully.');
       await loadData();
     } catch (err) {
@@ -204,186 +225,188 @@ export default function BusAssignmentPanel() {
     }
   };
 
-  const closeReturnModal = () => {
-    setReturningAssignment(null);
-    setReturnForm({ endingKm: '', remarks: '' });
-  };
-
   const stats = [
     {
       label: 'Total Assignments',
+      sub: 'All dispatch logs',
       value: assignments.length,
       icon: ClipboardList,
-      color: 'bg-blue-50 text-blue-600',
+      border: 'border-slate-300',
+      iconBg: 'bg-slate-100 text-[#0B1F3A]',
     },
     {
       label: 'Active Assignments',
+      sub: 'Currently on duty',
       value: activeAssignments.length,
       icon: Clock3,
-      color: 'bg-amber-50 text-amber-600',
+      border: 'border-amber-400',
+      iconBg: 'bg-amber-50 text-amber-700',
     },
     {
       label: 'Available Buses',
+      sub: 'Ready for dispatch',
       value: buses.length,
       icon: Bus,
-      color: 'bg-emerald-50 text-emerald-600',
+      border: 'border-emerald-400',
+      iconBg: 'bg-emerald-50 text-emerald-700',
     },
     {
       label: 'Active Drivers',
+      sub: 'Verified & available',
       value: drivers.length,
       icon: Users,
-      color: 'bg-violet-50 text-violet-600',
+      border: 'border-sky-400',
+      iconBg: 'bg-sky-50 text-sky-700',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-blue-600">
-            <Bus size={17} />
-            Fleet Operations
-          </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Bus Assignments
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Assign buses to drivers and manage vehicle returns.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={loadData}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
-          <button
-            onClick={() => {
-              setError('');
-              setShowAssignModal(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-          >
-            <Plus size={17} />
-            Assign Bus
-          </button>
-        </div>
-      </div>
-
-      {/* Alerts */}
-      {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          <span>{error}</span>
-          <button onClick={() => setError('')} className="ml-auto">
-            <X size={17} />
-          </button>
-        </div>
-      )}
-
-      {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {success}
-          <button onClick={() => setSuccess('')} className="ml-auto">
-            <X size={17} />
-          </button>
-        </div>
-      )}
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-4">
+      {/* Compact Stats */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className={`flex items-center justify-between rounded-xl border ${stat.border} bg-white p-3.5`}
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-500">{stat.label}</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-900">
-                    {loading ? '—' : stat.value}
-                  </p>
-                </div>
-                <div className={`rounded-xl p-3 ${stat.color}`}>
-                  <Icon size={21} />
-                </div>
+              <div>
+                <p className="text-[11px] font-bold text-slate-500">{stat.label}</p>
+                <p className="mt-1 text-2xl font-black text-[#0B1F3A]">
+                  {loading ? '—' : stat.value}
+                </p>
+                <p className="mt-0.5 text-[10px] text-slate-400">{stat.sub}</p>
+              </div>
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stat.iconBg}`}
+              >
+                <Icon size={19} />
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Assignment list */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      {/* Alerts */}
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+          <AlertCircle size={15} className="shrink-0" />
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError('')}
+            className="ml-auto rounded p-0.5 hover:bg-rose-100"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {success && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-semibold text-emerald-700">
+          <CheckCircle2 size={15} className="shrink-0" />
+          <span>{success}</span>
+          <button
+            type="button"
+            onClick={() => setSuccess('')}
+            className="ml-auto rounded p-0.5 hover:bg-emerald-100"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* Assignment Directory */}
+      <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white">
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-900">Assignment Records</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              View current and completed bus assignments.
+            <h2 className="text-sm font-black text-[#0B1F3A]">Assignment Records</h2>
+            <p className="text-[11px] text-slate-500">
+              Assign buses to drivers and log vehicle returns
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Search */}
             <div className="relative">
               <Search
-                size={17}
+                size={14}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search driver or bus..."
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-64"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-8 pr-3 text-xs outline-none transition focus:border-amber-400 focus:bg-white sm:w-52"
               />
             </div>
 
-            <div className="flex rounded-xl bg-slate-100 p-1">
+            {/* View Toggle */}
+            <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5">
               <button
+                type="button"
                 onClick={() => setActiveView('active')}
-                className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                   activeView === 'active'
-                    ? 'bg-white text-blue-700 shadow-sm'
-                    : 'text-slate-500'
+                    ? 'bg-[#0B1F3A] text-amber-400'
+                    : 'text-slate-600 hover:text-[#0B1F3A]'
                 }`}
               >
                 Active ({activeAssignments.length})
               </button>
               <button
+                type="button"
                 onClick={() => setActiveView('returned')}
-                className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                   activeView === 'returned'
-                    ? 'bg-white text-blue-700 shadow-sm'
-                    : 'text-slate-500'
+                    ? 'bg-[#0B1F3A] text-amber-400'
+                    : 'text-slate-600 hover:text-[#0B1F3A]'
                 }`}
               >
                 Returned ({returnedAssignments.length})
               </button>
             </div>
+
+            {/* Refresh & Assign Actions */}
+            <button
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0B1F3A] transition hover:border-[#0B1F3A] disabled:opacity-50"
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setShowAssignModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500 bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-[#0B1F3A] transition hover:bg-amber-300"
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              <span>Assign Bus</span>
+            </button>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-            <RefreshCw size={18} className="animate-spin" />
-            Loading assignments...
+          <div className="flex items-center justify-center gap-2 py-12 text-xs font-semibold text-slate-500">
+            <RefreshCw size={16} className="animate-spin text-[#0B1F3A]" />
+            <span>Loading assignments...</span>
           </div>
         ) : visibleAssignments.length === 0 ? (
-          <div className="flex flex-col items-center px-4 py-16 text-center">
-            <div className="rounded-2xl bg-slate-100 p-4 text-slate-400">
-              <ClipboardList size={28} />
+          <div className="flex flex-col items-center px-4 py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B1F3A] text-amber-400">
+              <ClipboardList size={22} />
             </div>
-            <h3 className="mt-4 font-semibold text-slate-800">
+            <h3 className="mt-3 text-xs font-extrabold text-[#0B1F3A]">
               No {activeView} assignments found
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-xs text-slate-500">
               {activeView === 'active'
                 ? 'Assign an available bus to an active driver to get started.'
                 : 'Completed assignments will appear here.'}
@@ -391,104 +414,142 @@ export default function BusAssignmentPanel() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-5 py-3.5 font-semibold">Driver</th>
-                  <th className="px-5 py-3.5 font-semibold">Bus</th>
-                  <th className="px-5 py-3.5 font-semibold">Starting KM</th>
-                  <th className="px-5 py-3.5 font-semibold">Ending KM</th>
-                  <th className="px-5 py-3.5 font-semibold">Assigned At</th>
-                  <th className="px-5 py-3.5 font-semibold">Status</th>
+            <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-100 text-[11px] uppercase text-slate-600">
+                  <th className="px-4 py-3">Driver</th>
+                  <th className="px-4 py-3">Bus</th>
+                  <th className="px-4 py-3">Starting KM</th>
+                  <th className="px-4 py-3">Ending KM</th>
+                  <th className="px-4 py-3">Assigned At</th>
+                  <th className="px-4 py-3">Status</th>
                   {activeView === 'active' && (
-                    <th className="px-5 py-3.5 text-right font-semibold">Action</th>
+                    <th className="px-4 py-3 text-right">Action</th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {visibleAssignments.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-800">
-                        {item.driver?.driverName || 'Driver'}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {item.driver?.phone || '—'}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-800">
-                        {item.bus?.registrationNumber || '—'}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {item.bus?.busName || item.bus?.busModel || 'Bus'}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4 text-sm font-medium text-slate-700">
-                      {item.startingKm ?? '—'} KM
-                    </td>
-                    <td className="px-5 py-4 text-sm text-slate-700">
-                      {item.endingKm == null ? '—' : `${item.endingKm} KM`}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-slate-600">
-                      {formatDate(item.assignedAt)}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          item.status === 'ASSIGNED'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-emerald-50 text-emerald-700'
-                        }`}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                        {item.status}
-                      </span>
-                    </td>
-                    {activeView === 'active' && (
-                      <td className="px-5 py-4 text-right">
-                        <button
-                          onClick={() => {
-                            setError('');
-                            setReturnForm({ endingKm: '', remarks: '' });
-                            setReturningAssignment(item);
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                        >
-                          <RotateCcw size={14} />
-                          Return Bus
-                        </button>
+              <tbody className="divide-y divide-slate-200/70">
+                {visibleAssignments.map((item) => {
+                  const hasDistance =
+                    item.endingKm != null && item.startingKm != null;
+                  const distanceRun = hasDistance
+                    ? Number(item.endingKm) - Number(item.startingKm)
+                    : null;
+
+                  return (
+                    <tr key={item.id} className="transition hover:bg-amber-50/30">
+                      <td className="px-4 py-3">
+                        <p className="font-extrabold text-[#0B1F3A]">
+                          {item.driver?.driverName || 'Driver'}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {item.driver?.phone || '—'}
+                        </p>
                       </td>
-                    )}
-                  </tr>
-                ))}
+
+                      <td className="px-4 py-3">
+                        <span className="inline-block rounded-md bg-[#0B1F3A] px-2 py-0.5 font-mono text-[11px] font-extrabold text-amber-400">
+                          {item.bus?.registrationNumber || '—'}
+                        </span>
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          {item.bus?.busName || item.bus?.busModel || 'Bus'}
+                        </p>
+                      </td>
+
+                      <td className="px-4 py-3 font-bold text-[#0B1F3A] whitespace-nowrap">
+                        {item.startingKm ?? '—'} KM
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {item.endingKm == null ? (
+                          <span className="text-slate-400">—</span>
+                        ) : (
+                          <div>
+                            <span className="font-bold text-[#0B1F3A]">
+                              {item.endingKm} KM
+                            </span>
+                            {distanceRun !== null && distanceRun >= 0 && (
+                              <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                                +{distanceRun} km
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
+                        {formatDate(item.assignedAt)}
+                      </td>
+
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                            item.status === 'ASSIGNED'
+                              ? 'border-amber-300 bg-amber-50 text-amber-800'
+                              : 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {item.status === 'ASSIGNED' ? (
+                            <Clock3 size={10} />
+                          ) : (
+                            <CheckCircle2 size={10} />
+                          )}
+                          {item.status}
+                        </span>
+                      </td>
+
+                      {activeView === 'active' && (
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError('');
+                              setReturnForm({ endingKm: '', remarks: '' });
+                              setReturningAssignment(item);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-[11px] font-extrabold text-[#0B1F3A] transition hover:bg-amber-400"
+                          >
+                            <RotateCcw size={12} />
+                            <span>Return Bus</span>
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </section>
 
-      {/* Assign modal */}
+      {/* Assign Modal */}
       {showAssignModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeAssignModal();
+          }}
+        >
+          <div className="my-auto w-full max-w-lg rounded-2xl border border-slate-300 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
               <div>
-                <h2 className="font-bold text-slate-900">Assign a Bus</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Select an active driver and an available bus.
+                <h2 className="text-base font-black text-[#0B1F3A]">Assign a Bus</h2>
+                <p className="text-[11px] text-slate-500">
+                  Select an active driver and an available bus
                 </p>
               </div>
               <button
+                type="button"
                 onClick={closeAssignModal}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
               >
-                <X size={20} />
+                <X size={17} />
               </button>
             </div>
 
-            <form onSubmit={handleAssign} className="space-y-4 p-5">
-              <Field label="Select Driver">
+            <form onSubmit={handleAssign} className="space-y-3.5 p-5">
+              <Field label="Select Driver *">
                 <select
                   required
                   value={assignForm.driverId}
@@ -506,7 +567,7 @@ export default function BusAssignmentPanel() {
                 </select>
               </Field>
 
-              <Field label="Select Available Bus">
+              <Field label="Select Available Bus *">
                 <select
                   required
                   value={assignForm.busId}
@@ -524,10 +585,10 @@ export default function BusAssignmentPanel() {
                 </select>
               </Field>
 
-              <Field label="Starting KM">
+              <Field label="Starting KM *">
                 <div className="relative">
                   <Gauge
-                    size={17}
+                    size={15}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                   <input
@@ -543,34 +604,34 @@ export default function BusAssignmentPanel() {
                       }))
                     }
                     placeholder="Enter current odometer reading"
-                    className={`${inputClass} pl-10`}
+                    className={`${inputClass} pl-9`}
                   />
                 </div>
               </Field>
 
-              {drivers.length === 0 || buses.length === 0 ? (
-                <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">
+              {(drivers.length === 0 || buses.length === 0) && (
+                <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
                   {drivers.length === 0 && buses.length === 0
                     ? 'No active drivers or available buses found.'
                     : drivers.length === 0
-                    ? 'No active drivers available.'
-                    : 'No available buses found.'}
-                  {' '}Add or activate the required records first.
+                      ? 'No active drivers available.'
+                      : 'No available buses found.'}{' '}
+                  Add or activate the required records first.
                 </p>
-              ) : null}
+              )}
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3.5">
                 <button
                   type="button"
                   onClick={closeAssignModal}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || drivers.length === 0 || buses.length === 0}
-                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-amber-500 bg-amber-400 px-5 py-2 text-xs font-extrabold text-[#0B1F3A] hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? 'Assigning...' : 'Confirm Assignment'}
                 </button>
@@ -580,48 +641,54 @@ export default function BusAssignmentPanel() {
         </div>
       )}
 
-      {/* Return modal */}
+      {/* Return Modal */}
       {returningAssignment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
-          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeReturnModal();
+          }}
+        >
+          <div className="my-auto w-full max-w-lg rounded-2xl border border-slate-300 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
               <div>
-                <h2 className="font-bold text-slate-900">Return Bus</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Complete the vehicle return details.
+                <h2 className="text-base font-black text-[#0B1F3A]">Return Bus</h2>
+                <p className="text-[11px] text-slate-500">
+                  Complete the vehicle return details
                 </p>
               </div>
               <button
+                type="button"
                 onClick={closeReturnModal}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
               >
-                <X size={20} />
+                <X size={17} />
               </button>
             </div>
 
-            <form onSubmit={handleReturn} className="space-y-4 p-5">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <div className="flex justify-between gap-3 text-sm">
+            <form onSubmit={handleReturn} className="space-y-3.5 p-5">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
+                <div className="flex justify-between gap-3">
                   <span className="text-slate-500">Driver</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-extrabold text-[#0B1F3A]">
                     {returningAssignment.driver?.driverName || '—'}
                   </span>
                 </div>
-                <div className="mt-2 flex justify-between gap-3 text-sm">
+                <div className="flex justify-between gap-3">
                   <span className="text-slate-500">Bus</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-mono font-extrabold text-[#0B1F3A]">
                     {returningAssignment.bus?.registrationNumber || '—'}
                   </span>
                 </div>
-                <div className="mt-2 flex justify-between gap-3 text-sm">
+                <div className="flex justify-between gap-3">
                   <span className="text-slate-500">Starting KM</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-extrabold text-[#0B1F3A]">
                     {returningAssignment.startingKm} KM
                   </span>
                 </div>
               </div>
 
-              <Field label="Ending KM">
+              <Field label="Ending KM *">
                 <input
                   required
                   type="number"
@@ -638,7 +705,7 @@ export default function BusAssignmentPanel() {
 
               <Field label="Return Remarks (Optional)">
                 <textarea
-                  rows={3}
+                  rows={2}
                   maxLength={500}
                   value={returnForm.remarks}
                   onChange={(e) =>
@@ -649,18 +716,18 @@ export default function BusAssignmentPanel() {
                 />
               </Field>
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3.5">
                 <button
                   type="button"
                   onClick={closeReturnModal}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#0B1F3A] px-5 py-2 text-xs font-extrabold text-amber-400 hover:bg-slate-800 disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : 'Confirm Return'}
                 </button>
